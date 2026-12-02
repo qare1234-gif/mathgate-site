@@ -1,4 +1,4 @@
-name: Deploy to Cloudflare Pages
+name: Deploy to Cloudflare Workers
 
 on:
   push:
@@ -10,7 +10,6 @@ on:
 
 permissions:
   contents: read
-  deployments: write
 
 concurrency:
   group: deploy
@@ -39,10 +38,9 @@ jobs:
       - run: npm ci
       - run: npm run build
 
-      # Cloudflare Pages 직접 업로드. 저장소 Secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID (README 참고)
+      # Cloudflare Worker "mathgate"에 배포 (설정: wrangler.jsonc). 저장소 Secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID (README 참고)
       - uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=mathgate --branch=main
-          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+          command: deploy

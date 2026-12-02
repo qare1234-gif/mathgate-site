@@ -95,7 +95,7 @@
 - 로딩: `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=qvd3xyb9nf&callback=…` — 신규 키는 **`ncpKeyId`** (구버전 `ncpClientId`는 공식 문서에서 '변경 전'으로 표시됨)
 - 스크립트는 `about/location.astro`에서만 동적 로드. 인증 실패(`window.navermap_authFailure`), 로드 오류, 10초 시간 초과, JS 꺼짐 → 지도 자리에 주소 카드 + "네이버 지도에서 보기"
 - **좌표: 아직 미기록.** Geocoder는 등록 도메인에서만 동작해 localhost·github.io에서는 조회 불가. `COORDS = null`이면 mathgate.co.kr에서 `geocoder` 서브모듈로 '경기도 파주시 해올2길 2'를 조회하고 콘솔에 `COORDS = { lat, lng }`를 찍음 → 그 값을 `location.astro`의 `COORDS`와 여기에 기록
-- `mathgate.pages.dev` 주소는 키에 등록하지 않음(도메인 이전 예정). 도메인 연결 전까지는 주소 카드가 보임
+- workers.dev 주소는 키에 등록하지 않음(도메인 이전 예정). 도메인 연결 전까지는 주소 카드가 보임
 
 ## 9. Information — 블로그 RSS 카드
 
@@ -107,7 +107,7 @@
 - 데이터가 전혀 없으면 "블로그 글을 지금 불러올 수 없습니다" + 블로그 더보기 버튼 2개
 - 자동 재빌드: `.github/workflows/deploy.yml`에 `schedule: cron '0 21 * * *'` (매일 06:00 KST). `actions/cache`로 `.blog-cache`·`public/blog-thumbs`를 실행 사이에 유지 (key `blog-<run_id>`, restore `blog-`)
   - 저장소 활동이 60일 없으면 GitHub가 예약 실행을 멈춤 → 안내 메일에서 다시 켜기
-  - 즉시 갱신: Actions → Deploy to Cloudflare Pages → Run workflow
+  - 즉시 갱신: Actions → Deploy to Cloudflare Workers → Run workflow
 
 ## 10. 기존 홈페이지에서 옮긴 내용 (mathgate.co.kr, 2026-12-02)
 
@@ -121,8 +121,8 @@
 ## 12. 기존 홈페이지 주소 → 새 주소
 
 기존 주소 목록은 mathgate.co.kr의 sitemap(`/user-sitemap`)과 메뉴에서 확인 (2026-12-02, 9개 모두 200 응답).
-설정 위치: `public/_redirects` (Cloudflare Pages, **301**). 한글 경로는 퍼센트 인코딩 형태로 적음(Cloudflare가 원문 한글을 인코딩 형태로 바꿔 중복 처리 — wrangler로 확인). 끝 슬래시 유무 두 줄씩.
-확인 스크립트: `bash scripts/check-redirects.sh <사이트 주소>` (7개 주소의 상태·Location을 표로 출력). `wrangler pages dev`로 로컬 확인: 7개 주소 모두 301 → 아래 새 주소, `/Information` 308 → `/Information/`, 없는 주소 404 → 메인 이동.
+설정 위치: `public/_redirects` (Cloudflare Worker 정적 자산, **301**. 빌드 시 `dist/_redirects`로 복사, 파일 자체는 공개되지 않음). 한글 경로는 퍼센트 인코딩 형태로 적음(Cloudflare가 원문 한글을 인코딩 형태로 바꿔 중복 처리 — wrangler로 확인). 끝 슬래시 유무 두 줄씩.
+확인 스크립트: `bash scripts/check-redirects.sh <사이트 주소>` (8개 주소의 상태·Location을 표로 출력). `wrangler dev`(wrangler.jsonc)로 로컬 확인: 규칙 15개 파싱, 8개 모두 301, `/_redirects` 404(비공개), 없는 주소 404 → 메인 이동.
 
 | 기존 주소 (mathgate.co.kr) | 새 주소 | 방식 |
 |---|---|---|
@@ -131,7 +131,7 @@
 | `/초등부` | `/#courses` (메인 학년별 과정) | 301 |
 | `/중등부` | `/#courses` | 301 |
 | `/고등부` | `/#courses` | 301 |
-| `/Information` | `/Information/` | 같은 주소 (새 페이지 경로를 대문자 I로 맞춤) |
+| `/Information` | `/Information/` | 301 (새 페이지 경로를 대문자 I로 맞춤, 끝 슬래시만 붙임 — 기본 307을 301로 고정) |
 | `/수강후기` | `/reviews/` | 301 |
 | `/상담-및-위치` | `/about/location/` (오시는 길) | 301 |
 | `/INTRO` | `/` | 301 (그 외 주소) |
@@ -158,10 +158,10 @@
 - [ ] 관리 시스템: 출결 알림·숙제 관리·보강 정책 등 추가할 관리 항목 (`system.astro` 주석)
 
 **배포**
-- [ ] Cloudflare Pages 전환 (2026-12-02 결정, 이유: Netlify 무료 플랜은 운영 배포 15크레딧/회 · 월 300크레딧 → 월 20회라 매일 재빌드 불가)
-  - 빌드는 GitHub Actions(`deploy.yml`: push + 매일 06:00 KST + 수동), 업로드는 `cloudflare/wrangler-action@v4` → 프로젝트 `mathgate`
-  - 필요한 설정: Cloudflare Pages 프로젝트 `mathgate` 생성(직접 업로드), GitHub Secrets `CLOUDFLARE_API_TOKEN`(Account / Cloudflare Pages / Edit), `CLOUDFLARE_ACCOUNT_ID` — README 3절
+- [ ] Cloudflare Worker 전환 (2026-12-02 결정. Netlify 무료 플랜은 운영 배포 15크레딧/회 · 월 300크레딧 → 월 20회라 매일 재빌드 불가. Cloudflare에서 Pages 대신 Worker `mathgate`로 생성됨)
+  - 빌드는 GitHub Actions(`deploy.yml`: push + 매일 06:00 KST + 수동), 배포는 `cloudflare/wrangler-action@v4`의 `wrangler deploy` (`wrangler.jsonc`: 정적 자산 `./dist`, `not_found_handling: 404-page`, `html_handling: auto-trailing-slash`)
+  - 필요한 설정: GitHub Secrets `CLOUDFLARE_API_TOKEN`(Edit Cloudflare Workers 템플릿), `CLOUDFLARE_ACCOUNT_ID` — README 3절
   - `astro.config.mjs`는 이미 `SITE = 'https://mathgate.co.kr'`, `BASE = '/'`
-- [ ] mathgate.co.kr 연결: Cloudflare에 사이트 추가 → 네임서버 교체(루트 도메인은 Cloudflare 네임서버 필수) → Pages Custom domains — README 4절
+- [ ] mathgate.co.kr 연결: Cloudflare에 사이트 추가 → 네임서버 교체(루트 도메인은 Cloudflare 네임서버 필수) → Worker Settings → Domains & Routes → Custom domain — README 4절
 - [ ] 예전 GitHub Pages(`qare1234-gif.github.io/mathgate-site`) 끄기
 - [x] `public/og.jpg` 공유 미리보기 이미지 (1200×630, 남색 배경 + 로고 + 대표 문구)

@@ -1,0 +1,15 @@
+// Cloudflare Worker "mathgate" — 스크립트 없이 정적 자산(./dist)만 서비스.
+// 배포: .github/workflows/deploy.yml 에서 `npm run build` 후 `wrangler deploy`.
+// 기존 홈페이지 주소 301 리다이렉트: public/_redirects (빌드 시 dist/_redirects로 복사, Workers가 읽고 파일 자체는 공개되지 않음).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mathgate",
+  "compatibility_date": "2026-12-02",
+  "assets": {
+    "directory": "./dist/",
+    // 없는 주소 → dist/404.html (404 응답, 페이지가 메인으로 이동시킴)
+    "not_found_handling": "404-page",
+    // 기본값: about/index.html → /about/ 로 서비스, /about 은 /about/ 로 이동
+    "html_handling": "auto-trailing-slash"
+  }
+}

@@ -1,7 +1,7 @@
 # 기존 홈페이지(mathgate.co.kr) 주소 → 새 주소, 301 (Cloudflare Pages). 표는 PROJECT_STATE.md 12절.
 # 한글 경로는 퍼센트 인코딩으로 적는다 (Cloudflare가 원문 한글 경로를 인코딩 형태로 바꿔 중복 처리함 — wrangler로 확인).
-# 위에서부터: /학원인사 /초등부 /중등부 /고등부 /수강후기 /상담-및-위치 /INTRO
-# /Information 은 새 페이지와 주소가 같아 규칙 없음. 목록에 없는 주소는 404.html이 메인으로 보냄.
+# 위에서부터: /학원인사 /초등부 /중등부 /고등부 /수강후기 /상담-및-위치 /INTRO, 마지막은 /Information
+# /Information 은 새 페이지와 주소가 같고, 끝 슬래시만 붙이는 이동을 301로 고정 (기본 동작은 307). 목록에 없는 주소는 404.html이 메인으로 보냄.
 
 /%ED%95%99%EC%9B%90%EC%9D%B8%EC%82%AC /about/ 301
 /%ED%95%99%EC%9B%90%EC%9D%B8%EC%82%AC/ /about/ 301
@@ -17,3 +17,4 @@
 /%EC%83%81%EB%8B%B4-%EB%B0%8F-%EC%9C%84%EC%B9%98/ /about/location/ 301
 /INTRO / 301
 /INTRO/ / 301
+/Information /Information/ 301

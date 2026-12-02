@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# 기존 홈페이지 주소 7개가 301로 새 주소에 가는지 확인 (public/_redirects).
-# 사용: bash scripts/check-redirects.sh https://<프로젝트>.pages.dev
+# 기존 홈페이지 주소 8개가 301로 새 주소에 가는지 확인 (public/_redirects).
+# 사용: bash scripts/check-redirects.sh https://mathgate.<계정>.workers.dev
 set -u
-BASE="${1:?사용: bash scripts/check-redirects.sh https://<프로젝트>.pages.dev}"
+BASE="${1:?사용: bash scripts/check-redirects.sh https://mathgate.<계정>.workers.dev}"
 BASE="${BASE%/}"
 
 # 기존 주소 | 퍼센트 인코딩 경로 | 기대하는 도착 경로
@@ -14,6 +14,7 @@ rows=(
   "/수강후기|/%EC%88%98%EA%B0%95%ED%9B%84%EA%B8%B0|/reviews/"
   "/상담-및-위치|/%EC%83%81%EB%8B%B4-%EB%B0%8F-%EC%9C%84%EC%B9%98|/about/location/"
   "/INTRO|/INTRO|/"
+  "/Information|/Information|/Information/"
 )
 
 echo "| 기존 주소 | 상태 | 도착 (Location) | 기대 | 결과 |"
