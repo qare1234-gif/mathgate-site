@@ -29,14 +29,18 @@ export const nav = [
   { label: '수강후기', href: 'reviews' },
 ];
 
-// 헤더 바로가기 아이콘 (메인메뉴와 [상담 신청] 사이). 이름은 화면에 표시하지 않음, 새 창으로 열림.
+// 헤더 바로가기 아이콘 (메인메뉴와 [상담 신청] 사이). 새 창으로 열림.
+// 블로그 제목은 각 RSS의 채널 제목 (2026-12-02 기준). 호버 툴팁·스크린리더 라벨로 쓰임.
 // TODO: 플레이스 링크는 검색 URL이라 환경에 따라 검색 목록이 뜰 수 있음. place ID 주소로 교체 권장.
-export const blogs = ['https://blog.naver.com/mathgate100', 'https://blog.naver.com/mathgate_2023'];
+export const blogs = [
+  { href: 'https://blog.naver.com/mathgate100', title: '매쓰게이트(mathgate) 수학전문학원' },
+  { href: 'https://blog.naver.com/mathgate_2023', title: '매쓰게이트 수학학원' },
+];
 export const naverPlace =
   'https://map.naver.com/p/search/%EB%A7%A4%EC%93%B0%EA%B2%8C%EC%9D%B4%ED%8A%B8?c=15.00,0,0,0,dh&placePath=%2Fhome%3Ffrom%3Dmap%26fromPanelNum%3D1%26additionalHeight%3D76%26timestamp%3D202612022113%26locale%3Dko%26svcName%3Dmap_pcv5%26searchText%3D%EB%A7%A4%EC%93%B0%EA%B2%8C%EC%9D%B4%ED%8A%B8';
-export const shortcuts: { icon: 'pen' | 'pin'; href: string; label: string }[] = [
-  ...blogs.map((href) => ({ icon: 'pen' as const, href, label: '네이버 블로그 (새 창)' })),
-  { icon: 'pin', href: naverPlace, label: '네이버 플레이스 (새 창)' },
+export const shortcuts: { icon: 'pen' | 'pin'; href: string; title: string }[] = [
+  ...blogs.map((b) => ({ icon: 'pen' as const, href: b.href, title: `${b.title} 블로그` })),
+  { icon: 'pin', href: naverPlace, title: '네이버 플레이스' },
 ];
 
 // base 경로를 붙여 주는 도우미 (GitHub Pages 하위 주소 대응)

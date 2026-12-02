@@ -1,6 +1,6 @@
 ---
 // 바로가기 아이콘 (블로그 2 · 플레이스 1). 인라인 SVG 20px, brand-900 → 호버 시 lilac-600 색만 전환.
-// 툴팁·라벨 없이 아이콘만. 네이버 공식 로고는 쓰지 않음 (블로그 = 펜, 플레이스 = 지도 핀).
+// 아이콘만 보이고, 호버하면 블로그 제목이 툴팁으로 뜸. 네이버 공식 로고는 쓰지 않음 (블로그 = 펜, 플레이스 = 지도 핀).
 import { shortcuts } from '../data/site';
 interface Props { class?: string }
 const { class: className = '' } = Astro.props;
@@ -8,7 +8,7 @@ const { class: className = '' } = Astro.props;
 <ul class:list={['flex items-center gap-3.5', className]}>
   {shortcuts.map((s) => (
     <li>
-      <a href={s.href} target="_blank" rel="noopener" aria-label={s.label} class="flex items-center justify-center w-8 h-8 -m-1.5 text-brand-900 hover:text-lilac-600 transition-colors">
+      <a href={s.href} target="_blank" rel="noopener" title={s.title} aria-label={`${s.title} (새 창)`} class="flex items-center justify-center w-8 h-8 -m-1.5 text-brand-900 hover:text-lilac-600 transition-colors">
         {s.icon === 'pen' ? (
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
             <path d="M4 20h4L19 9l-4-4L4 16v4Z" />
