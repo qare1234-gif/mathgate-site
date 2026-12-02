@@ -2,20 +2,27 @@
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import CallBand from '../components/CallBand.astro';
-import T from '../components/T.astro';
-import { reviews } from '../data/reviews';
+import { reviews, reviewsNote } from '../data/reviews';
 ---
-<Base title="수강후기" description="매쓰게이트 학생과 학부모님이 남겨 주신 수강후기입니다.">
-  <PageHead section="수강후기" title="다녀 본 학생과 학부모님의 이야기" />
-  <div class="mx-auto max-w-4xl px-5 mt-16">
-    <ul class="grid gap-12">
+<Base title="수강후기" description="매쓰게이트 원장님에게 배운 제자들이 보내 준 수강후기입니다.">
+  <PageHead section="수강후기" title="수강후기" />
+  <div class="mx-auto max-w-[1200px] px-5 mt-16">
+    <ul class="border-t border-ink">
       {reviews.map((r) => (
-        <li class="grid md:grid-cols-[10rem_1fr] gap-3 md:gap-10">
-          <p class="text-sm text-brand-500 md:pt-1"><T text={r.who} /></p>
-          <blockquote class="text-lg leading-[1.85]"><T text={r.body} /></blockquote>
+        <li class="grid gap-4 lg:grid-cols-[4fr_8fr] lg:gap-20 py-12 md:py-14 border-b border-line">
+          <div class="lg:sticky lg:top-28 self-start">
+            <p class="text-xl font-semibold text-brand-900">{r.name}</p>
+            <p class="mt-1 text-lilac-600 font-medium">{r.result}</p>
+          </div>
+          <blockquote class="max-w-[40rem] text-[16px] leading-[1.85] text-ink/85 grid gap-1">
+            {r.body.map((line) => <p>{line}</p>)}
+          </blockquote>
         </li>
       ))}
     </ul>
+    <aside class="mt-12 max-w-[40rem] lg:ml-[calc(33.333%+1.67rem)] text-[15px] leading-[1.85] text-brand-500">
+      {reviewsNote.map((line) => <p>{line}</p>)}
+    </aside>
   </div>
   <CallBand />
 </Base>

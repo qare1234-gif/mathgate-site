@@ -8,6 +8,7 @@ import Rule from '../components/Rule.astro';
 import SystemStory from '../components/SystemStory.astro';
 import { site, url } from '../data/site';
 import { courses } from '../data/classes';
+import { reviews } from '../data/reviews';
 
 const img = (name: string) => url(`images/mathgate/photos/${name}`);
 
@@ -234,17 +235,22 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
   <!-- 04 관리 시스템: paper ↔ brand-950 교차 (SystemStory.astro) -->
   <SystemStory />
 
-  <!-- 05 수강후기: 실제 후기를 받을 때까지 자리만 둡니다 (가짜 후기 금지) -->
+  <!-- 05 수강후기: 기존 홈페이지 후기(src/data/reviews.ts)의 이름·합격 대학만 목록으로 -->
   <section class="bg-brand-950 text-white">
-    <div data-reveal class="mx-auto max-w-[1200px] px-5 py-24 md:py-28 grid gap-10 lg:grid-cols-[5fr_7fr] lg:gap-20 items-end">
+    <div data-reveal class="mx-auto max-w-[1200px] px-5 py-24 md:py-28 grid gap-10 lg:grid-cols-[5fr_7fr] lg:gap-20">
       <div>
         <Kicker no="05" label="Reviews" dark />
         <h2 class="mt-5 text-3xl md:text-4xl font-bold tracking-[-0.02em]">수강후기</h2>
+        <a href={url('reviews')} class="inline-block mt-8 font-semibold underline underline-offset-8 decoration-1 decoration-lilac-300 hover:text-lilac-300 transition-colors">수강후기 전문 읽기</a>
       </div>
-      <div>
-        <p class="text-lg text-white/75"><span class="todo">[원장님 확인 필요] 학부모·학생 동의를 받은 실제 후기를 받으면 이 자리에 싣습니다.</span></p>
-        <a href={url('reviews')} class="inline-block mt-6 font-semibold underline underline-offset-8 decoration-1 decoration-lilac-300 hover:text-lilac-300 transition-colors">수강후기 페이지로</a>
-      </div>
+      <ul class="grid sm:grid-cols-2 sm:gap-x-10 border-t border-lilac-300/25">
+        {reviews.map((r) => (
+          <li class="flex items-baseline justify-between gap-4 py-4 border-b border-lilac-300/25">
+            <span class="font-semibold">{r.name}</span>
+            <span class="text-[15px] text-white/70 text-right">{r.result}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 
