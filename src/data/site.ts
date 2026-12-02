@@ -30,7 +30,7 @@ export const nav = [
     ],
   },
   { label: '관리 시스템', href: 'system' },
-  { label: 'Information', href: 'information' },
+  { label: 'Information', href: 'Information' }, // 기존 홈페이지와 같은 주소(대문자 I) 유지
   { label: '수강후기', href: 'reviews' },
 ];
 

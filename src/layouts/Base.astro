@@ -40,6 +40,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       address: site.address,
       url: Astro.site?.toString(),
     })} />
+    <slot name="head" />
   </head>
   <body class="min-h-screen flex flex-col">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 bg-paper text-brand-900 px-3 py-2">본문 바로가기</a>

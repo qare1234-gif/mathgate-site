@@ -170,7 +170,8 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
       <Rule dark class="mt-20 md:mt-24" />
 
       <!-- 학년별 과정 -->
-      <div data-reveal class="mt-20 md:mt-24">
+      <!-- id="courses": 기존 홈페이지 /초등부·/중등부·/고등부 리다이렉트 도착 지점 -->
+      <div id="courses" data-reveal class="mt-20 md:mt-24 scroll-mt-24">
         <p class="display-label text-sm text-lilac-300">Courses</p>
         <h3 class="mt-4 text-2xl md:text-3xl font-bold tracking-[-0.02em]">학년별 과정</h3>
         <!-- 데스크톱: 학년 | 설명 | 일정 | 수강료(Oswald, 오른쪽 정렬) | →. 모바일: 설명 아래 일정·수강료를 한 줄씩 -->
