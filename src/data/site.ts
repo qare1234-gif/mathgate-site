@@ -25,8 +25,9 @@ export const nav = [
     items: [
       { label: '인사말 · 원장 약력', href: 'about' },
       { label: '교육 철학', href: 'about/philosophy' },
-      { label: '오시는 길', href: 'about/location' },
-      { label: '상담 안내', href: 'about/consult' },
+      // '오시는 길'·'상담 안내'는 상담 및 위치 페이지(/contact/)의 해당 위치로 이동
+      { label: '오시는 길', href: 'contact#location' },
+      { label: '상담 안내', href: 'contact#consult' },
     ],
   },
   { label: '관리 시스템', href: 'system' },

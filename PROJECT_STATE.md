@@ -80,21 +80,22 @@
 [로고]   학원 소개 ▾   관리 시스템   Information   수강후기   [펜][펜][핀]   [상담 신청]
          ├ 인사말 · 원장 약력   /about
          ├ 교육 철학            /about/philosophy
-         ├ 오시는 길            /about/location
-         └ 상담 안내            /about/consult
+         ├ 오시는 길            /contact/#location
+         └ 상담 안내            /contact/#consult
          관리 시스템 /system · Information /Information (기존 홈페이지와 같은 주소, 대문자 I) · 수강후기 /reviews
 ```
 - '수업 안내' 메뉴와 `/classes/*` 페이지(초·중·고·수강료)는 삭제. 단계별 학습·학년별 과정·내신·수능 섹션은 메인에 있음
 - 바로가기 아이콘(`Shortcuts.astro`): 블로그 2(펜) · 네이버 플레이스(핀), 인라인 SVG 20px, brand-900 → 호버 lilac-600, 새 창. 호버 툴팁·aria-label은 블로그 제목(RSS 채널 제목). 모바일은 햄버거 메뉴 하단 한 줄
 - 메인: 히어로 → 01 About(다섯 가지 원칙) → 02 Identity & Faculty(전담 강사진 + 로비·강의실 사진) → 03 Filtering System(4단계) + 학년별 과정·수강료(→ 상담 안내) → 내신·수능 대비 → 04 System(`SystemStory.astro`, 365 Communication 포함) → 05 Reviews(후기 9편 이름·합격 대학) → 상담 띠
 - 하위 페이지: 상단 `PageHead.astro`(950), 본문 paper, 하단 `CallBand.astro`
+- **상담 및 위치** (`/contact/`, `contact.astro`): 기존 홈페이지 '상담 및 위치'와 같은 구성. 모든 [상담 신청] 버튼은 이 페이지 맨 위로. 데스크톱은 왼쪽 텍스트(상담 안내 `#consult` → 운영시간 → TEL → 주소·대중교통 → SNS, `#location`은 운영시간부터) / 오른쪽 네이버 지도(sticky `top-28`, 지도 아래 '매쓰게이트 수학전문학원 · 태산W타워 7층' 라벨). 모바일은 맨 위 '전화 걸기' 버튼 → 텍스트 → 지도. 예전 `/about/location`·`/about/consult` 페이지는 이 페이지로 합치고 301
 
 ## 8. 오시는 길 — 네이버 지도
 
 - 네이버 클라우드 Maps JS v3, client ID `qvd3xyb9nf` (등록 도메인 mathgate.co.kr)
 - 로딩: `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=qvd3xyb9nf&callback=…` — 신규 키는 **`ncpKeyId`** (구버전 `ncpClientId`는 공식 문서에서 '변경 전'으로 표시됨)
-- 스크립트는 `about/location.astro`에서만 동적 로드. 인증 실패(`window.navermap_authFailure`), 로드 오류, 10초 시간 초과, JS 꺼짐 → 지도 자리에 주소 카드 + "네이버 지도에서 보기"
-- **좌표: 아직 미기록.** Geocoder는 등록 도메인에서만 동작해 localhost·github.io에서는 조회 불가. `COORDS = null`이면 mathgate.co.kr에서 `geocoder` 서브모듈로 '경기도 파주시 해올2길 2'를 조회하고 콘솔에 `COORDS = { lat, lng }`를 찍음 → 그 값을 `location.astro`의 `COORDS`와 여기에 기록
+- 스크립트는 `contact.astro`(상담 및 위치)에서만 동적 로드. 인증 실패(`window.navermap_authFailure`), 로드 오류, 10초 시간 초과, JS 꺼짐 → 지도 자리에 주소 카드 + "네이버 지도에서 보기"
+- **좌표: 아직 미기록.** Geocoder는 등록 도메인에서만 동작해 localhost·github.io에서는 조회 불가. `COORDS = null`이면 mathgate.co.kr에서 `geocoder` 서브모듈로 '경기도 파주시 해올2길 2'를 조회하고 콘솔에 `COORDS = { lat, lng }`를 찍음 → 그 값을 `contact.astro`의 `COORDS`와 여기에 기록
 - workers.dev 주소는 키에 등록하지 않음(도메인 이전 예정). 도메인 연결 전까지는 주소 카드가 보임
 
 ## 9. Information — 블로그 RSS 카드
@@ -122,7 +123,7 @@
 
 기존 주소 목록은 mathgate.co.kr의 sitemap(`/user-sitemap`)과 메뉴에서 확인 (2026-12-02, 9개 모두 200 응답).
 설정 위치: `public/_redirects` (Cloudflare Worker 정적 자산, **301**. 빌드 시 `dist/_redirects`로 복사, 파일 자체는 공개되지 않음). 한글 경로는 퍼센트 인코딩 형태로 적음(Cloudflare가 원문 한글을 인코딩 형태로 바꿔 중복 처리 — wrangler로 확인). 끝 슬래시 유무 두 줄씩.
-확인 스크립트: `bash scripts/check-redirects.sh <사이트 주소>` (8개 주소의 상태·Location을 표로 출력). `wrangler dev`(wrangler.jsonc)로 로컬 확인: 규칙 15개 파싱, 8개 모두 301, `/_redirects` 404(비공개), 없는 주소 404 → 메인 이동.
+확인 스크립트: `bash scripts/check-redirects.sh <사이트 주소>` (기존 8개 + 합쳐진 2개 주소의 상태·Location을 표로 출력). `wrangler dev`(wrangler.jsonc)로 로컬 확인: 규칙 19개 파싱, 10개 모두 301, `/_redirects` 404(비공개), 없는 주소 404 → 메인 이동.
 
 | 기존 주소 (mathgate.co.kr) | 새 주소 | 방식 |
 |---|---|---|
@@ -133,9 +134,11 @@
 | `/고등부` | `/#courses` | 301 |
 | `/Information` | `/Information/` | 301 (새 페이지 경로를 대문자 I로 맞춤, 끝 슬래시만 붙임 — 기본 307을 301로 고정) |
 | `/수강후기` | `/reviews/` | 301 |
-| `/상담-및-위치` | `/about/location/` (오시는 길) | 301 |
+| `/상담-및-위치` | `/contact/` (상담 및 위치) | 301 |
 | `/INTRO` | `/` | 301 (그 외 주소) |
 | 그 밖의 모든 주소 | `/` | `404.astro`가 즉시 메인으로 이동 |
+| (새 사이트) `/about/location` | `/contact/#location` | 301 (페이지 합침) |
+| (새 사이트) `/about/consult` | `/contact/#consult` | 301 (페이지 합침) |
 
 - 목록에 없는 주소는 정적 사이트 특성상 404 응답 후 `404.html`이 즉시 메인으로 보낸다 (`/* / 301` 같은 전체 규칙은 Cloudflare에서 실제 페이지에도 적용되므로 쓰지 않음).
 - 이전 후 네이버 서치어드바이저·구글 서치 콘솔에서 새 sitemap(`/sitemap-index.xml`) 제출
