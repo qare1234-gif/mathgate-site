@@ -48,7 +48,7 @@ export const shortcuts: { icon: 'pen' | 'pin'; href: string; title: string }[] =
   { icon: 'pin', href: naverPlace, title: '네이버 플레이스' },
 ];
 
-// base 경로를 붙여 주는 도우미 (GitHub Pages 하위 주소 대응)
+// base 경로를 붙여 주는 도우미 (BASE가 "/"가 아닐 때 대응)
 export const url = (path = '') => {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   return `${base}/${path}`.replace(/\/+$/, '') || '/';

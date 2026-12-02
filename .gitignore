@@ -10,3 +10,4 @@ dist/
 # Information 페이지 빌드 산출물 (scripts/fetch-blog.mjs)
 .blog-cache/
 public/blog-thumbs/
+.wrangler/
