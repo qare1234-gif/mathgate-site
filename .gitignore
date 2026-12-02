@@ -6,3 +6,7 @@ dist/
 .DS_Store
 .vscode/*
 !.vscode/extensions.json
+
+# Information 페이지 빌드 산출물 (scripts/fetch-blog.mjs)
+.blog-cache/
+public/blog-thumbs/
