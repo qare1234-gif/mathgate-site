@@ -143,6 +143,15 @@
 - 목록에 없는 주소는 정적 사이트 특성상 404 응답 후 `404.html`이 즉시 메인으로 보낸다 (`/* / 301` 같은 전체 규칙은 Cloudflare에서 실제 페이지에도 적용되므로 쓰지 않음).
 - 이전 후 네이버 서치어드바이저·구글 서치 콘솔에서 새 sitemap(`/sitemap-index.xml`) 제출
 
+## 13. 공유 미리보기 (카카오톡 등, og 태그)
+
+- 모든 페이지(`Base.astro`): `og:title`(페이지명 | 매쓰게이트 수학전문학원, 메인은 "매쓰게이트 수학전문학원 | 파주 운정 초·중·고 수학"), `og:description`(페이지별), `og:url`, `og:image`(+ secure_url, type, 1200×630, alt), `og:site_name`, `og:locale`
+- 이미지: `public/og.jpg` 1200×630 (남색 배경 + 로고 + "수학 실력은 속도가 아니라 완성도가 중요합니다.")
+- 주소: canonical·sitemap은 항상 `SITE`(https://mathgate.co.kr). `og:url`·`og:image`는 빌드 환경변수 `SHARE_URL`이 있으면 그 주소, 없으면 `SITE`
+  - 도메인 연결 전: GitHub 저장소 Variables에 `SHARE_URL` = workers.dev 주소 → 미리보기 이미지가 workers.dev의 og.jpg를 가리킴 (mathgate.co.kr/og.jpg는 옛 사이트라 404, 2026-12-02 확인)
+  - 도메인 연결 후: Variable `SHARE_URL` 삭제 → 다시 mathgate.co.kr
+- 카카오톡은 한 번 읽은 미리보기를 캐시한다. 고친 뒤에도 비어 보이면 카카오 developers의 **공유 디버거**(도구 → 공유 디버거)에서 주소를 넣고 캐시 초기화
+
 ## 11. `[원장님 확인 필요]` 목록
 
 **CHANGES_v2에서 생긴 것**
