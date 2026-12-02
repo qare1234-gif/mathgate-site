@@ -33,7 +33,9 @@
 2. Cloudflare 프로필 → API Tokens → Create Token → Custom token → 권한 **Account / Cloudflare Pages / Edit** → 토큰 복사
 3. Workers & Pages 화면의 **Account ID** 복사
 4. GitHub 저장소 Settings → Secrets and variables → Actions → New repository secret 두 개: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
-5. Actions → Deploy to Cloudflare Pages → Run workflow → 초록색 확인 → `https://mathgate.pages.dev`에서 확인
+5. Actions → Deploy to Cloudflare Pages → Run workflow → 초록색 확인 → 프로젝트 화면에 나오는 `https://<…>.pages.dev` 주소에서 확인
+   - `mathgate.pages.dev`는 이미 다른 사람의 사이트라, 실제 주소는 `mathgate-xxxx.pages.dev`처럼 붙는다 (배포 설정의 프로젝트 이름 `mathgate`는 그대로)
+   - 옛 주소 301 확인: `bash scripts/check-redirects.sh https://<…>.pages.dev`
 6. 예전 GitHub Pages는 Settings → Pages에서 끄기 (더 이상 갱신되지 않음)
 
 ## 4. mathgate.co.kr 도메인 연결 (확인 끝난 뒤)

@@ -121,8 +121,8 @@
 ## 12. 기존 홈페이지 주소 → 새 주소
 
 기존 주소 목록은 mathgate.co.kr의 sitemap(`/user-sitemap`)과 메뉴에서 확인 (2026-12-02, 9개 모두 200 응답).
-설정 위치: `public/_redirects` (Cloudflare Pages, **301**). 한글 경로는 Cloudflare 문서에 표기 규칙이 없어 퍼센트 인코딩·원문 두 형태와 끝 슬래시 유무까지 모두 적음.
-`wrangler pages dev`로 로컬 확인: 7개 주소 모두 301 → 아래 새 주소, `/Information` 308 → `/Information/`, 없는 주소 404 → 메인 이동.
+설정 위치: `public/_redirects` (Cloudflare Pages, **301**). 한글 경로는 퍼센트 인코딩 형태로 적음(Cloudflare가 원문 한글을 인코딩 형태로 바꿔 중복 처리 — wrangler로 확인). 끝 슬래시 유무 두 줄씩.
+확인 스크립트: `bash scripts/check-redirects.sh <사이트 주소>` (7개 주소의 상태·Location을 표로 출력). `wrangler pages dev`로 로컬 확인: 7개 주소 모두 301 → 아래 새 주소, `/Information` 308 → `/Information/`, 없는 주소 404 → 메인 이동.
 
 | 기존 주소 (mathgate.co.kr) | 새 주소 | 방식 |
 |---|---|---|
