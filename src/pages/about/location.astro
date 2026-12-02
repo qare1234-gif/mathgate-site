@@ -1,19 +1,120 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
-import T from '../../components/T.astro';
-import { site } from '../../data/site';
+import CallBand from '../../components/CallBand.astro';
+import { blogs, naverPlace, site } from '../../data/site';
+
+// 네이버 클라우드 Maps JS v3 (신규 키 → ncpKeyId 파라미터). 등록 도메인: mathgate.co.kr
+const NCP_KEY_ID = 'qvd3xyb9nf';
+// 학원 좌표 (Geocoder로 한 번 조회해 고정). null이면 등록 도메인에서 Geocoder로 조회하고 콘솔에 값을 찍는다.
+// TODO: mathgate.co.kr에서 콘솔에 찍힌 값을 여기에 넣고 PROJECT_STATE.md에 기록
+const COORDS: { lat: number; lng: number } | null = null;
+
+const transit = [
+  { kind: '일반버스', lines: '66, 70-1, 202' },
+  { kind: '좌석버스', lines: '1500, 3100, 3100N, 9030, 9030-1' },
+  { kind: '마을버스', lines: '076, 078, G102' },
+];
 ---
-<Base title="오시는 길" description="매쓰게이트 수학전문학원 위치와 연락처. 파주 운정 해오름마을.">
+<Base title="오시는 길" description={`매쓰게이트 수학전문학원 오시는 길. ${site.address}. 전화 ${site.phone}`}>
   <PageHead section="학원 소개" title="오시는 길" />
-  <div class="mx-auto max-w-[1200px] px-5 mt-16 grid gap-10 md:grid-cols-[1fr_22rem]">
-    <!-- 지도: 네이버 지도 '공유 > HTML 태그 복사'로 받은 iframe을 아래 상자 대신 붙여 넣으세요 -->
-    <div class="aspect-[4/3] bg-white border border-line flex items-center justify-center text-sm"><span class="todo">네이버 지도 넣을 자리</span></div>
-    <dl class="grid gap-6 content-start">
-      <div><dt class="text-sm text-brand-500">주소</dt><dd class="mt-1 text-lg font-semibold"><T text={site.address} /></dd></div>
-      <div><dt class="text-sm text-brand-500">전화</dt><dd class="mt-1 text-lg font-semibold"><a href={`tel:${site.phone}`}>{site.phone}</a></dd></div>
-      <div><dt class="text-sm text-brand-500">주차 · 대중교통</dt><dd class="mt-1"><span class="todo">[TODO] 주차 가능 여부, 가까운 버스 정류장</span></dd></div>
-      {site.naverMap && <a href={site.naverMap} class="inline-flex justify-center h-12 items-center border border-ink font-semibold">네이버 지도에서 열기</a>}
+
+  <section class="mx-auto max-w-[1200px] px-5 pt-16 md:pt-20 grid gap-12 lg:grid-cols-[7fr_5fr] lg:gap-16">
+    <!-- 지도. 로딩 전·실패 시(인증 오류, 스크립트 차단, JS 꺼짐)에는 주소 카드가 그대로 보인다 -->
+    <div>
+      <div class="relative aspect-[4/3] border border-line bg-white">
+        <div id="map-fallback" class="absolute inset-0 flex flex-col items-start justify-end gap-5 p-8 md:p-10">
+          <p class="display-label text-sm text-lilac-600">Address</p>
+          <p class="text-xl md:text-2xl font-semibold leading-[1.45] tracking-[-0.02em] text-brand-900">{site.address}</p>
+          <a href={naverPlace} target="_blank" rel="noopener" class="inline-flex items-center h-12 px-6 bg-brand-900 text-paper font-semibold hover:bg-brand-950 transition-colors">네이버 지도에서 보기</a>
+        </div>
+        <div id="map" class="absolute inset-0 invisible" role="region" aria-label="매쓰게이트 위치 지도"></div>
+      </div>
+      <a href={naverPlace} target="_blank" rel="noopener" class="inline-block mt-4 font-semibold text-brand-900 underline underline-offset-8 decoration-1 decoration-lilac-600 hover:text-lilac-600 transition-colors">네이버 지도에서 보기</a>
+    </div>
+
+    <dl class="border-t border-ink">
+      <div class="py-6 border-b border-line">
+        <dt class="text-sm text-brand-500">주소</dt>
+        <dd class="mt-2 text-lg font-semibold">{site.address}</dd>
+      </div>
+      <div class="py-6 border-b border-line">
+        <dt class="text-sm text-brand-500">대중교통</dt>
+        <dd class="mt-2">
+          <p>해오름중심상가·산내마을1,2단지 정류장 하차 후 도보 2분</p>
+          <p class="mt-1 text-sm text-ink/75">(31966 : 숲속길마을3,6단지 방면)</p>
+          <ul class="mt-4 grid gap-2">
+            {transit.map((t) => (
+              <li class="grid grid-cols-[5rem_1fr] text-[15px]">
+                <span class="text-brand-500">{t.kind}</span>
+                <span class="font-display tracking-[0.04em]">{t.lines}</span>
+              </li>
+            ))}
+          </ul>
+        </dd>
+      </div>
+      <div class="py-6 border-b border-line">
+        <dt class="text-sm text-brand-500">운영시간</dt>
+        <dd class="mt-2">월–토 오후 2:00 – 10:00<br /><span class="text-ink/75">일요일·공휴일 휴일</span></dd>
+      </div>
+      <div class="py-6 border-b border-line">
+        <dt class="text-sm text-brand-500">TEL</dt>
+        <dd class="mt-2"><a href={`tel:${site.phone}`} class="font-display text-2xl tracking-[0.08em] text-brand-900 hover:text-lilac-600 transition-colors">{site.phone}</a></dd>
+      </div>
+      <div class="py-6 border-b border-line">
+        <dt class="text-sm text-brand-500">SNS</dt>
+        <dd class="mt-2 flex items-center gap-3">
+          <span>블로그 바로가기</span>
+          {blogs.map((b, i) => (
+            <>
+              {i > 0 && <span class="text-line" aria-hidden="true">·</span>}
+              <a href={b.href} target="_blank" rel="noopener" title={b.title} aria-label={`${b.title} 블로그 (새 창)`} class="font-display text-lg text-lilac-600 underline underline-offset-4 decoration-1 hover:text-brand-900 transition-colors">{i + 1}</a>
+            </>
+          ))}
+        </dd>
+      </div>
     </dl>
-  </div>
+  </section>
+
+  <CallBand />
 </Base>
+
+<!-- 지도 스크립트는 이 페이지에서만 로드. 어떤 실패에도 주소 카드가 남는다 -->
+<script is:inline define:vars={{ NCP_KEY_ID, COORDS, address: '경기도 파주시 해올2길 2' }}>
+  (function () {
+    var mapEl = document.getElementById('map');
+    var fallback = document.getElementById('map-fallback');
+    var done = false;
+    function fail() {
+      done = true;
+      if (mapEl) { mapEl.classList.add('invisible'); mapEl.innerHTML = ''; }
+      if (fallback) fallback.classList.remove('invisible');
+    }
+    function show(latlng) {
+      var map = new naver.maps.Map(mapEl, { center: latlng, zoom: 17, scrollWheel: false });
+      new naver.maps.Marker({ position: latlng, map: map, title: '매쓰게이트' });
+      mapEl.classList.remove('invisible');
+      fallback.classList.add('invisible');
+    }
+    window.navermap_authFailure = fail;
+    window.__mathgateMapInit = function () {
+      try {
+        if (done) return;
+        done = true;
+        if (COORDS) return show(new naver.maps.LatLng(COORDS.lat, COORDS.lng));
+        naver.maps.Service.geocode({ query: address }, function (status, res) {
+          var item = status === naver.maps.Service.Status.OK && res.v2 && res.v2.addresses && res.v2.addresses[0];
+          if (!item) return fail();
+          console.info('[매쓰게이트] Geocoder 좌표 → COORDS = { lat: ' + item.y + ', lng: ' + item.x + ' }');
+          show(new naver.maps.LatLng(Number(item.y), Number(item.x)));
+        });
+      } catch (e) { fail(); }
+    };
+    var s = document.createElement('script');
+    s.src = 'https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=' + NCP_KEY_ID + (COORDS ? '' : '&submodules=geocoder') + '&callback=__mathgateMapInit';
+    s.async = true;
+    s.onerror = fail;
+    document.head.appendChild(s);
+    setTimeout(function () { if (!done) fail(); }, 10000);
+  })();
+</script>

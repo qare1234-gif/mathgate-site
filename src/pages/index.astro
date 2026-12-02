@@ -173,11 +173,10 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
         <p class="display-label text-sm text-lilac-300">Courses</p>
         <h3 class="mt-4 text-2xl md:text-3xl font-bold tracking-[-0.02em]">학년별 과정</h3>
         <!-- 데스크톱: 학년 | 설명 | 일정 | 수강료(Oswald, 오른쪽 정렬) | →. 모바일: 설명 아래 일정·수강료를 한 줄씩 -->
-        <!-- TODO(3단계): 화살표 링크를 상담 안내(about/consult)로 교체 -->
         <ul class="mt-8 border-t border-lilac-300/25">
           {courses.map((c) => (
             <li class="border-b border-lilac-300/25">
-              <a href={url('contact')} class="group grid gap-2 lg:grid-cols-[7rem_1fr_13rem_10rem_1.5rem] lg:gap-8 py-7 lg:items-baseline">
+              <a href={url('about/consult')} class="group grid gap-2 lg:grid-cols-[7rem_1fr_13rem_10rem_1.5rem] lg:gap-8 py-7 lg:items-baseline">
                 <span class="text-xl font-semibold group-hover:text-lilac-300 transition-colors">{c.title}</span>
                 <span class="text-white/70 max-w-2xl">{c.body}</span>
                 <span class="mt-2 lg:mt-0 text-sm text-white/55">{c.schedule}</span>
