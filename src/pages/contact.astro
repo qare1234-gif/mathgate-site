@@ -1,9 +1,10 @@
 ---
-// 상담 및 위치 (기존 홈페이지 '상담 및 위치'와 같은 구성). 문구는 CHANGES_v2 7·8번 그대로.
-// 모든 [상담 신청] 버튼 → 이 페이지 맨 위. 서브메뉴 '상담 안내' → #consult, '오시는 길' → #location
-// 데스크톱: 왼쪽 텍스트 / 오른쪽 네이버 지도(sticky). 모바일: 전화 걸기 버튼 → 텍스트 → 지도
+// 상담 신청 (상담 신청 + 상담 안내 + 오시는 길을 한 페이지로). 문구는 기존 두 페이지와 CHANGES_v2 7·8번.
+// 모든 [상담 신청] 버튼과 서브메뉴 '상담 안내' → 이 페이지 맨 위. 서브메뉴 '오시는 길' → #location
+// 구성: 상단 → 연락 방법 카드(카카오톡은 site.kakao가 있을 때만) → 상담 진행 순서 STEP 3 → 오시는 길 2단(지도 sticky)
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
+import Hex from '../components/Hex.astro';
 import { blogs, naverPlace, site } from '../data/site';
 
 // 네이버 클라우드 Maps JS v3 (신규 키 → ncpKeyId 파라미터). 등록 도메인: mathgate.co.kr
@@ -12,127 +13,139 @@ const NCP_KEY_ID = 'qvd3xyb9nf';
 // TODO: mathgate.co.kr에서 콘솔에 찍힌 값을 여기에 넣고 PROJECT_STATE.md에 기록
 const COORDS: { lat: number; lng: number } | null = null;
 
-const test = [
-  '입학테스트는 학년에 따라 30분에서 1시간 정도 소요됩니다.',
-  '테스트 시간은 학원 운영 시간 내에서 방문 가능한 시간에 진행됩니다. (방문 전에 연락 주세요)',
-  '입학 상담은 테스트 이후 안내됩니다.',
+const steps = [
+  { name: '전화', body: '전화나 문자로 상담을 신청합니다.' },
+  { name: '방문 · 테스트', body: '입학테스트는 학년에 따라 30분에서 1시간 정도 소요됩니다. 학원 운영 시간 내에서 방문 가능한 시간에 진행되며, 방문 전에 연락 주세요.' },
+  { name: '상담', body: '입학 상담은 테스트 이후 안내됩니다.' },
 ];
 const transit = [
   { kind: '일반버스', lines: '66, 70-1, 202' },
   { kind: '좌석버스', lines: '1500, 3100, 3100N, 9030, 9030-1' },
   { kind: '마을버스', lines: '076, 078, G102' },
 ];
-const h3 = 'text-sm font-medium text-brand-500';
+const card = 'bg-white p-8 md:p-10';
+const cardLabel = 'text-sm text-brand-500';
+const cardTitle = 'mt-2 text-2xl font-bold tracking-[-0.02em] text-brand-900';
+const cardBody = 'mt-3 text-[15px] leading-[1.7] text-ink/75';
+const dt = 'text-sm font-medium text-brand-500';
 ---
-<Base title="상담 및 위치" description={`매쓰게이트 수학전문학원 상담 안내와 오시는 길. 전화 ${site.phone}. ${site.address}`}>
-  <PageHead section="상담 및 위치" title="상담 및 위치" />
+<Base title="상담 신청" description={`매쓰게이트 상담 신청과 오시는 길. 전화 ${site.phone}, 문자로 편하게 문의해 주세요. ${site.address}`}>
+  <PageHead section="상담" title="상담 신청" lead="수업 중에는 전화를 받기 어려울 수 있어요. 문자를 남겨 주시면 수업이 끝난 뒤 바로 연락드립니다." />
 
-  <div class="mx-auto max-w-[1200px] px-5 pt-10 lg:pt-20 pb-20 md:pb-28 grid gap-14 lg:grid-cols-[5fr_7fr] lg:gap-16 items-start">
-    <div>
-      <!-- 모바일: 맨 위 전화 걸기 -->
-      <a href={`tel:${site.phone}`} class="lg:hidden flex items-center justify-center gap-3 h-16 mb-12 bg-brand-900 text-paper text-lg font-semibold">
-        전화 걸기 <span class="font-display text-xl tracking-[0.06em]">{site.phone}</span>
+  <!-- 2. 연락 방법: 카카오톡 채널(site.kakao)이 비어 있으면 2칸, 있으면 3칸 -->
+  <section class="mx-auto max-w-[1200px] px-5 pt-16 md:pt-20">
+    <div class:list={['grid gap-px bg-line border border-line', site.kakao ? 'md:grid-cols-3' : 'md:grid-cols-2']}>
+      <a href={`tel:${site.phone}`} class:list={[card, 'group hover:bg-paper transition-colors']}>
+        <p class={cardLabel}>전화</p>
+        <p class="mt-2 font-display text-3xl tracking-[0.06em] text-brand-900 group-hover:text-lilac-600 transition-colors">{site.phone}</p>
+        <p class={cardBody}>{site.phoneHours.map((h) => <span class="block">{h.when} {h.time}</span>)}</p>
       </a>
 
-      <!-- 상담 안내 -->
-      <section id="consult" class="scroll-mt-28">
-        <p class="display-label text-sm text-lilac-600">Consulting</p>
-        <h2 class="mt-3 text-2xl md:text-3xl font-bold tracking-[-0.02em] text-brand-900">상담 안내</h2>
+      <!-- 문자: 모바일·태블릿은 sms: 링크, 데스크톱은 안내만 -->
+      <a href={`sms:${site.phone}`} class:list={[card, 'lg:hidden hover:bg-paper transition-colors']}>
+        <p class={cardLabel}>문자</p>
+        <p class={cardTitle}>문자 남기기</p>
+        <p class={cardBody}>학생 이름, 학년, 학교, 통화 가능한 시간을 적어 주세요.</p>
+      </a>
+      <div class:list={[card, 'hidden lg:block']}>
+        <p class={cardLabel}>문자</p>
+        <p class={cardTitle}>문자 남기기 <span class="ml-2 font-display text-xl tracking-[0.06em] text-brand-500">{site.phone}</span></p>
+        <p class={cardBody}>학생 이름, 학년, 학교, 통화 가능한 시간을 적어 주세요.</p>
+      </div>
 
-        <div class="mt-8 border-t border-ink">
-          <div class="py-6 border-b border-line">
-            <h3 class="flex flex-wrap items-baseline gap-x-3 text-lg font-semibold text-brand-900">
-              <span><span class="font-display text-lilac-600 mr-2">1.</span>전화상담</span>
-              <a href={`tel:${site.phone}`} class="font-display tracking-[0.06em] hover:text-lilac-600 transition-colors">[{site.phone}]</a>
-            </h3>
-            <dl class="mt-3 grid gap-1.5">
-              {site.phoneHours.map((h) => (
-                <div class="grid grid-cols-[8.5rem_1fr]">
-                  <dt class="text-ink/75">{h.when}</dt>
-                  <dd class="font-medium">{h.time}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <div class="py-6 border-b border-line">
-            <h3 class="text-lg font-semibold text-brand-900"><span class="font-display text-lilac-600 mr-2">2.</span>상담 &amp; 입학 테스트</h3>
-            <ul class="mt-3 grid gap-2">
-              {test.map((t) => (
-                <li class="grid grid-cols-[1rem_1fr] text-ink/85"><span class="text-lilac-600" aria-hidden="true">·</span><span>{t}</span></li>
+      {site.kakao && (
+        <a href={site.kakao} target="_blank" rel="noopener" class:list={[card, 'hover:bg-paper transition-colors']}>
+          <p class={cardLabel}>카카오톡</p>
+          <p class={cardTitle}>채널로 문의</p>
+          <p class={cardBody}>늦은 시간에도 남겨 두시면 다음 날 답변드립니다.</p>
+          <span class="sr-only">(새 창)</span>
+        </a>
+      )}
+    </div>
+  </section>
+
+  <!-- 3. 상담 진행 순서: STEP 3단계 (가로 선 + 육각 마디, 모바일은 세로) -->
+  <section class="mx-auto max-w-[1200px] px-5 pt-20 md:pt-28">
+    <p class="display-label text-sm text-lilac-600">Process</p>
+    <h2 class="mt-3 text-2xl md:text-3xl font-bold tracking-[-0.02em] text-brand-900">상담 진행 순서</h2>
+    <ol data-reveal class="relative mt-12 grid gap-10 md:grid-cols-3 md:gap-10">
+      <span class="hidden md:block absolute left-0 right-0 top-2 h-px bg-line" aria-hidden="true"></span>
+      <span class="md:hidden absolute left-[7px] top-2 bottom-2 w-px bg-line" aria-hidden="true"></span>
+      {steps.map((s, i) => (
+        <li class="relative pl-10 md:pl-0 md:pt-10">
+          <Hex class="absolute left-0 top-0 w-3.5 h-4 text-lilac-600" fill="var(--color-paper)" stroke={1.5} />
+          <span class="display-label text-sm text-lilac-600">Step {String(i + 1).padStart(2, '0')}</span>
+          <h3 class="mt-1 text-xl font-semibold text-brand-900">{s.name}</h3>
+          <p class="mt-3 text-[15px] leading-[1.75] text-ink/75 max-w-sm">{s.body}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- 4. 오시는 길: 왼쪽 텍스트 / 오른쪽 지도(sticky). 모바일은 텍스트 → 지도 -->
+  <section id="location" class="scroll-mt-24 mx-auto max-w-[1200px] px-5 pt-20 md:pt-28 pb-20 md:pb-28">
+    <p class="display-label text-sm text-lilac-600">Location</p>
+    <h2 class="mt-3 text-2xl md:text-3xl font-bold tracking-[-0.02em] text-brand-900">오시는 길</h2>
+
+    <div class="mt-10 grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-16 items-start">
+      <dl class="border-t border-ink">
+        <div class="py-6 border-b border-line">
+          <dt class={dt}>운영시간</dt>
+          <dd class="mt-2">월–토 오후 2:00 – 10:00 / 일요일·공휴일 휴일</dd>
+        </div>
+        <div class="py-6 border-b border-line">
+          <dt class={dt}>주소</dt>
+          <dd class="mt-2 font-semibold">{site.address}</dd>
+        </div>
+        <div class="py-6 border-b border-line">
+          <dt class={dt}>대중교통</dt>
+          <dd class="mt-2">
+            <p>해오름중심상가·산내마을1,2단지 정류장 하차 후 도보 2분 <span class="text-ink/75">(31966 : 숲속길마을3,6단지 방면)</span></p>
+            <ul class="mt-4 grid gap-2">
+              {transit.map((t) => (
+                <li class="grid grid-cols-[5rem_1fr] text-[15px]">
+                  <span class="text-brand-500">{t.kind}</span>
+                  <span class="font-display tracking-[0.04em]">{t.lines}</span>
+                </li>
               ))}
             </ul>
-          </div>
+          </dd>
         </div>
-      </section>
-
-      <!-- 운영시간 · TEL · 주소·대중교통 · SNS -->
-      <section id="location" class="scroll-mt-28 mt-16">
-        <p class="display-label text-sm text-lilac-600">Location</p>
-        <h2 class="mt-3 text-2xl md:text-3xl font-bold tracking-[-0.02em] text-brand-900">오시는 길</h2>
-
-        <dl class="mt-8 border-t border-ink">
-          <div class="py-6 border-b border-line">
-            <dt class={h3}>운영시간</dt>
-            <dd class="mt-2">월–토 오후 2:00 – 10:00 / 일요일·공휴일 휴일</dd>
-          </div>
-          <div class="py-6 border-b border-line">
-            <dt class={h3}>TEL</dt>
-            <dd class="mt-2"><a href={`tel:${site.phone}`} class="font-display text-2xl tracking-[0.08em] text-brand-900 hover:text-lilac-600 transition-colors">{site.phone}</a></dd>
-          </div>
-          <div class="py-6 border-b border-line">
-            <dt class={h3}>주소</dt>
-            <dd class="mt-2 font-semibold">{site.address}</dd>
-          </div>
-          <div class="py-6 border-b border-line">
-            <dt class={h3}>대중교통</dt>
-            <dd class="mt-2">
-              <p>해오름중심상가·산내마을1,2단지 정류장 하차 후 도보 2분 <span class="text-ink/75">(31966 : 숲속길마을3,6단지 방면)</span></p>
-              <ul class="mt-4 grid gap-2">
-                {transit.map((t) => (
-                  <li class="grid grid-cols-[5rem_1fr] text-[15px]">
-                    <span class="text-brand-500">{t.kind}</span>
-                    <span class="font-display tracking-[0.04em]">{t.lines}</span>
-                  </li>
-                ))}
-              </ul>
-            </dd>
-          </div>
-          <div class="py-6 border-b border-line">
-            <dt class={h3}>SNS</dt>
-            <dd class="mt-2 flex items-center gap-3">
-              <span>블로그 바로가기</span>
-              {blogs.map((b, i) => (
-                <>
-                  {i > 0 && <span class="text-brand-500" aria-hidden="true">·</span>}
-                  <a href={b.href} target="_blank" rel="noopener" title={b.title} aria-label={`${b.title} 블로그 (새 창)`} class="font-display text-lg text-lilac-600 underline underline-offset-4 decoration-1 hover:text-brand-900 transition-colors">{i + 1}</a>
-                </>
-              ))}
-            </dd>
-          </div>
-        </dl>
-      </section>
-    </div>
-
-    <!-- 지도: 데스크톱은 스크롤해도 따라옴(sticky). 로딩 전·실패 시(인증 오류, 차단, JS 꺼짐)에는 주소 카드 -->
-    <div class="lg:sticky lg:top-28">
-      <div class="relative aspect-[4/3] lg:aspect-auto lg:h-[calc(100vh-15rem)] lg:min-h-[26rem] border border-line bg-white">
-        <div id="map-fallback" class="absolute inset-0 flex flex-col items-start justify-end lg:justify-center gap-5 p-8 md:p-10 lg:p-14">
-          <p class="display-label text-sm text-lilac-600">Address</p>
-          <p class="text-xl md:text-2xl font-semibold leading-[1.45] tracking-[-0.02em] text-brand-900">{site.address}</p>
-          <a href={naverPlace} target="_blank" rel="noopener" class="inline-flex items-center h-12 px-6 bg-brand-900 text-paper font-semibold hover:bg-brand-950 transition-colors">네이버 지도에서 보기</a>
+        <div class="py-6 border-b border-line">
+          <dt class={dt}>SNS</dt>
+          <dd class="mt-2 flex items-center gap-3">
+            <span>블로그 바로가기</span>
+            {blogs.map((b, i) => (
+              <>
+                {i > 0 && <span class="text-brand-500" aria-hidden="true">·</span>}
+                <a href={b.href} target="_blank" rel="noopener" title={b.title} aria-label={`${b.title} 블로그 (새 창)`} class="font-display text-lg text-lilac-600 underline underline-offset-4 decoration-1 hover:text-brand-900 transition-colors">{i + 1}</a>
+              </>
+            ))}
+          </dd>
         </div>
-        <div id="map" class="absolute inset-0 invisible" role="region" aria-label="매쓰게이트 위치 지도"></div>
-      </div>
-      <!-- 지도 아래 라벨 카드 -->
-      <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border border-t-0 border-line bg-white px-6 py-5">
-        <div>
-          <p class="font-semibold text-brand-900">{site.name}</p>
-          <p class="mt-0.5 text-sm text-brand-500">태산W타워 7층</p>
+      </dl>
+
+      <!-- 지도: 데스크톱은 스크롤해도 따라옴. 로딩 전·실패 시(인증 오류, 차단, JS 꺼짐)에는 주소 카드 -->
+      <div class="lg:sticky lg:top-28">
+        <div class="relative aspect-[4/3] lg:aspect-auto lg:h-[calc(100vh-15rem)] lg:min-h-[26rem] lg:max-h-[44rem] border border-line bg-white">
+          <div id="map-fallback" class="absolute inset-0 flex flex-col items-start justify-end lg:justify-center gap-5 p-8 md:p-10 lg:p-14">
+            <p class="display-label text-sm text-lilac-600">Address</p>
+            <p class="text-xl md:text-2xl font-semibold leading-[1.45] tracking-[-0.02em] text-brand-900">{site.address}</p>
+            <a href={naverPlace} target="_blank" rel="noopener" class="inline-flex items-center h-12 px-6 bg-brand-900 text-paper font-semibold hover:bg-brand-950 transition-colors">네이버 지도에서 보기</a>
+          </div>
+          <div id="map" class="absolute inset-0 invisible" role="region" aria-label="매쓰게이트 위치 지도"></div>
         </div>
-        <a href={naverPlace} target="_blank" rel="noopener" class="text-[15px] font-semibold text-brand-900 underline underline-offset-8 decoration-1 decoration-lilac-600 hover:text-lilac-600 transition-colors">네이버 지도에서 보기</a>
+        <!-- 지도 아래 라벨 카드 -->
+        <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border border-t-0 border-line bg-white px-6 py-5">
+          <div>
+            <p class="font-semibold text-brand-900">{site.name}</p>
+            <p class="mt-0.5 text-sm text-brand-500">태산W타워 7층</p>
+          </div>
+          <a href={naverPlace} target="_blank" rel="noopener" class="text-[15px] font-semibold text-brand-900 underline underline-offset-8 decoration-1 decoration-lilac-600 hover:text-lilac-600 transition-colors">네이버 지도에서 보기</a>
+        </div>
       </div>
     </div>
-  </div>
+  </section>
 </Base>
 
 <!-- 지도 스크립트는 이 페이지에서만 로드. 어떤 실패에도 주소 카드가 남는다 -->

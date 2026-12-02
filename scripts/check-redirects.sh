@@ -16,7 +16,7 @@ rows=(
   "/INTRO|/INTRO|/"
   "/Information|/Information|/Information/"
   "(새 사이트) /about/location|/about/location/|/contact/#location"
-  "(새 사이트) /about/consult|/about/consult/|/contact/#consult"
+  "(새 사이트) /about/consult|/about/consult/|/contact/"
 )
 
 echo "| 기존 주소 | 상태 | 도착 (Location) | 기대 | 결과 |"
