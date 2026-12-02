@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Information(블로그 카드) 갱신용 하루 1회 재빌드: 매일 06:00 KST (= 21:00 UTC)
+  schedule:
+    - cron: '0 21 * * *'
 
 permissions:
   contents: read
@@ -15,6 +18,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # 지난번 블로그 RSS 결과·썸네일을 복원 → 그날 RSS가 실패해도 이전 카드 유지 (scripts/fetch-blog.mjs)
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .blog-cache
+            public/blog-thumbs
+          key: blog-${{ github.run_id }}
+          restore-keys: blog-
       - uses: withastro/action@v3
 
   deploy:

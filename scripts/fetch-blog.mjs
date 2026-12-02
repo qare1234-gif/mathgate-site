@@ -1,8 +1,9 @@
 // Information 페이지용: 네이버 블로그 RSS 2개를 빌드 직전에 가져와 최신 12개로 합친다.
 // - 썸네일은 서버에서 내려받아 public/blog-thumbs/ 에 webp(16:10)로 저장 (네이버 이미지는 외부 사이트에서 직접 불러오면 깨짐)
-// - 결과는 .blog-cache/blog.json. 어떤 오류가 나도 빈 목록을 쓰고 exit 0 → 빌드는 절대 실패하지 않는다.
+// - 결과는 .blog-cache/blog.json. 어떤 오류가 나도 exit 0 → 빌드는 절대 실패하지 않는다.
+// - 피드를 못 가져오면 지난번 성공 결과(.blog-cache, GitHub Actions 캐시로 유지)를 그대로 쓴다.
 // 수동 실행: npm run fetch:blog
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const FEEDS = ['https://rss.blog.naver.com/mathgate100.xml', 'https://rss.blog.naver.com/mathgate_2023.xml'];
@@ -71,40 +72,59 @@ async function saveThumb(sharp, src, id) {
   return null;
 }
 
+const exists = (f) => access(f).then(() => true, () => false);
+const blogOf = (link) => link.split('/').filter(Boolean).at(-2);
+
+async function loadPrevious() {
+  try { return JSON.parse(await readFile(OUT_JSON, 'utf-8')).items ?? []; } catch { return []; }
+}
+
 async function main() {
+  const previous = await loadPrevious();
   let posts = [];
-  let ok = 0;
+  const failedBlogs = new Set();
   for (const feed of FEEDS) {
     try {
       posts.push(...parseFeed(await get(feed)));
-      ok++;
     } catch (e) {
       log('RSS 실패:', feed, e.message);
+      failedBlogs.add(feed.match(/blog\.naver\.com\/([^.]+)\.xml/)[1]);
     }
   }
-  posts = posts.sort((a, b) => b.time - a.time).slice(0, LIMIT);
+  const ok = FEEDS.length - failedBlogs.size;
 
-  await rm(THUMB_DIR, { recursive: true, force: true });
+  // 실패한 블로그 글은 지난번 결과에서 가져와 채운다 (전부 실패하면 지난번 결과 그대로)
+  const carried = previous.filter((p) => failedBlogs.has(blogOf(p.link)) && typeof p.time === 'number');
+  if (failedBlogs.size && carried.length) log(`지난 결과에서 ${carried.length}개 유지`);
+  const fresh = posts.map((p) => ({ ...p, id: p.link.split('/').filter(Boolean).slice(-2).join('-') }));
+  const all = [...fresh, ...carried.filter((c) => !fresh.some((f) => f.link === c.link))]
+    .sort((a, b) => b.time - a.time)
+    .slice(0, LIMIT);
+
   await mkdir(THUMB_DIR, { recursive: true });
   let sharp = null;
   try { sharp = (await import('sharp')).default; } catch { log('sharp 없음 → 대체 썸네일 사용'); }
 
   const items = [];
-  for (const p of posts) {
-    const id = p.link.split('/').filter(Boolean).slice(-2).join('-');
-    const thumb = sharp && p.img ? await saveThumb(sharp, p.img, id) : null;
-    items.push({ title: p.title, link: p.link, summary: p.summary, date: p.date, thumb });
+  for (const p of all) {
+    let thumb = p.thumb ?? null; // 지난 결과에서 온 글은 받아둔 썸네일 사용
+    if (p.id) {
+      const cached = `blog-thumbs/${p.id}.webp`;
+      if (await exists(path.join(ROOT, 'public', cached))) thumb = cached; // 이미 받은 이미지는 다시 받지 않음
+      else thumb = sharp && p.img ? await saveThumb(sharp, p.img, p.id) : null;
+    }
+    if (thumb && !(await exists(path.join(ROOT, 'public', thumb)))) thumb = null;
+    items.push({ title: p.title, link: p.link, summary: p.summary, date: p.date, time: p.time, thumb });
   }
+
+  // 목록에서 빠진 썸네일 정리
+  const keep = new Set(items.map((i) => i.thumb && path.basename(i.thumb)));
+  for (const f of await readdir(THUMB_DIR)) if (!keep.has(f)) await rm(path.join(THUMB_DIR, f), { force: true });
 
   await mkdir(path.dirname(OUT_JSON), { recursive: true });
   await writeFile(OUT_JSON, JSON.stringify({ fetchedAt: new Date().toISOString(), feedsOk: ok, items }, null, 2));
   log(`글 ${items.length}개 (피드 ${ok}/${FEEDS.length}), 썸네일 ${items.filter((i) => i.thumb).length}개`);
 }
 
-main().catch(async (e) => {
-  log('오류 — 빈 목록으로 진행:', e.message);
-  try {
-    await mkdir(path.dirname(OUT_JSON), { recursive: true });
-    await writeFile(OUT_JSON, JSON.stringify({ fetchedAt: new Date().toISOString(), feedsOk: 0, items: [] }));
-  } catch { /* 페이지 쪽에서도 파일이 없으면 안내 화면 */ }
-}).finally(() => process.exit(0));
+// 예상 못 한 오류: 기존 .blog-cache 가 있으면 그대로 두고, 없으면 페이지가 안내 화면을 보여준다
+main().catch((e) => log('오류 — 기존 결과로 진행:', e.message)).finally(() => process.exit(0));
