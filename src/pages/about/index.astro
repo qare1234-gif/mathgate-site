@@ -14,9 +14,7 @@ import { url } from '../../data/site';
       <p class="mt-10"><a href={url('about/philosophy')} class="font-semibold underline underline-offset-8 decoration-lilac-600 decoration-1 hover:text-lilac-600">매쓰게이트의 교육 철학 보기</a></p>
     </article>
     <aside>
-      <!-- 원장 사진: 정식 프로필 사진을 받으면 넣습니다. director-temp.jpg는 임시 사진이라 쓰지 않습니다 -->
-      <p class="text-sm"><span class="todo">[원장님 확인 필요] 정식 프로필 사진</span></p>
-      <h2 class="text-brand-900 mt-8 font-bold">매쓰게이트 원장 약력</h2>
+      <h2 class="text-brand-900 font-bold">매쓰게이트 원장 약력</h2>
       <ul class="mt-3 border-t border-ink text-[15px]">
         {career.map((c) => (
           <li class:list={['py-2.5 border-b border-line', c.startsWith('현 ') && 'font-bold']}>{c}</li>
