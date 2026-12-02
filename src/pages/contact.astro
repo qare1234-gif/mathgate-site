@@ -42,14 +42,15 @@ const dt = 'text-sm font-medium text-brand-500';
       </a>
 
       <!-- 문자: 모바일·태블릿은 sms: 링크, 데스크톱은 안내만 -->
-      <a href={`sms:${site.phone}`} class:list={[card, 'lg:hidden hover:bg-paper transition-colors']}>
+      <a href={`sms:${site.sms}`} class:list={[card, 'lg:hidden hover:bg-paper transition-colors']}>
         <p class={cardLabel}>문자</p>
         <p class={cardTitle}>문자 남기기</p>
+        <p class="mt-1 font-display text-lg tracking-[0.06em] text-brand-500">{site.sms}</p>
         <p class={cardBody}>학생 이름, 학년, 학교, 통화 가능한 시간을 적어 주세요.</p>
       </a>
       <div class:list={[card, 'hidden lg:block']}>
         <p class={cardLabel}>문자</p>
-        <p class={cardTitle}>문자 남기기 <span class="ml-2 font-display text-xl tracking-[0.06em] text-brand-500">{site.phone}</span></p>
+        <p class={cardTitle}>문자 남기기 <span class="ml-2 font-display text-xl tracking-[0.06em] text-brand-500">{site.sms}</span></p>
         <p class={cardBody}>학생 이름, 학년, 학교, 통화 가능한 시간을 적어 주세요.</p>
       </div>
 
