@@ -7,12 +7,13 @@ export const site = {
   address: '경기도 파주시 ○○로 ○○, ○층 (해오름마을)', // TODO: 정확한 주소
   hours: '평일 오후 2시 ~ 10시, 토요일 오후', // TODO: 실제 상담 가능 시간
   kakao: '', // TODO: 카카오톡 채널 주소 (예: https://pf.kakao.com/_xxxx)
-  naverMap: '', // TODO: 네이버 지도 공유 링크
-  blog: '', // TODO: 블로그가 있다면
+  naverMap: '', // TODO: 네이버 지도 공유 링크 (현재는 아래 naverPlace 사용)
+  blog: '', // 블로그 주소는 아래 blogs 배열
   description: '파주 운정 해오름마을 초·중·고 수학전문학원. 소수정예 수준별 수업, 월 1회 정기평가와 학습 보고서로 실력을 확인합니다.',
 };
 
 // 상단 메뉴 구조. 메뉴를 추가/삭제하려면 여기만 고치세요.
+// '수업 안내' 메뉴는 삭제됨 (CHANGES_v2 1번). 단계별 학습·학년별 과정·내신·수능 섹션은 메인 페이지에 그대로 있음.
 export const nav = [
   {
     label: '학원 소개',
@@ -20,19 +21,22 @@ export const nav = [
       { label: '인사말 · 원장 약력', href: 'about' },
       { label: '교육 철학', href: 'about/philosophy' },
       { label: '오시는 길', href: 'about/location' },
-    ],
-  },
-  {
-    label: '수업 안내',
-    items: [
-      { label: '초등부', href: 'classes/elementary' },
-      { label: '중등부', href: 'classes/middle' },
-      { label: '고등부', href: 'classes/high' },
-      { label: '수강료', href: 'classes/tuition' },
+      { label: '상담 안내', href: 'about/consult' },
     ],
   },
   { label: '관리 시스템', href: 'system' },
+  { label: 'Information', href: 'information' },
   { label: '수강후기', href: 'reviews' },
+];
+
+// 헤더 바로가기 아이콘 (메인메뉴와 [상담 신청] 사이). 이름은 화면에 표시하지 않음, 새 창으로 열림.
+// TODO: 플레이스 링크는 검색 URL이라 환경에 따라 검색 목록이 뜰 수 있음. place ID 주소로 교체 권장.
+export const blogs = ['https://blog.naver.com/mathgate100', 'https://blog.naver.com/mathgate_2023'];
+export const naverPlace =
+  'https://map.naver.com/p/search/%EB%A7%A4%EC%93%B0%EA%B2%8C%EC%9D%B4%ED%8A%B8?c=15.00,0,0,0,dh&placePath=%2Fhome%3Ffrom%3Dmap%26fromPanelNum%3D1%26additionalHeight%3D76%26timestamp%3D202612022113%26locale%3Dko%26svcName%3Dmap_pcv5%26searchText%3D%EB%A7%A4%EC%93%B0%EA%B2%8C%EC%9D%B4%ED%8A%B8';
+export const shortcuts: { icon: 'pen' | 'pin'; href: string; label: string }[] = [
+  ...blogs.map((href) => ({ icon: 'pen' as const, href, label: '네이버 블로그 (새 창)' })),
+  { icon: 'pin', href: naverPlace, label: '네이버 플레이스 (새 창)' },
 ];
 
 // base 경로를 붙여 주는 도우미 (GitHub Pages 하위 주소 대응)
