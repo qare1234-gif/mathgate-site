@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Deploy to Cloudflare Pages
 
 on:
   push:
@@ -10,14 +10,23 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+  deployments: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
       # 지난번 블로그 RSS 결과·썸네일을 복원 → 그날 RSS가 실패해도 이전 카드 유지 (scripts/fetch-blog.mjs)
       - uses: actions/cache@v4
         with:
@@ -26,15 +35,14 @@ jobs:
             public/blog-thumbs
           key: blog-${{ github.run_id }}
           restore-keys: blog-
-      - uses: withastro/action@v3
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - run: npm ci
+      - run: npm run build
+
+      # Cloudflare Pages 직접 업로드. 저장소 Secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID (README 참고)
+      - uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=mathgate --branch=main
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}

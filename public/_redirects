@@ -1,0 +1,30 @@
+# 기존 홈페이지(mathgate.co.kr) 주소 → 새 주소, 301 (Cloudflare Pages). 표는 PROJECT_STATE.md 12절.
+# 한글 경로는 Cloudflare 문서에 표기 규칙이 없어 퍼센트 인코딩·원문 두 형태를 모두 적음.
+# /Information 은 새 페이지와 주소가 같아 규칙 없음. 목록에 없는 주소는 404.html이 메인으로 보냄.
+
+/%ED%95%99%EC%9B%90%EC%9D%B8%EC%82%AC /about/ 301
+/%ED%95%99%EC%9B%90%EC%9D%B8%EC%82%AC/ /about/ 301
+/학원인사 /about/ 301
+/학원인사/ /about/ 301
+/%EC%B4%88%EB%93%B1%EB%B6%80 /#courses 301
+/%EC%B4%88%EB%93%B1%EB%B6%80/ /#courses 301
+/초등부 /#courses 301
+/초등부/ /#courses 301
+/%EC%A4%91%EB%93%B1%EB%B6%80 /#courses 301
+/%EC%A4%91%EB%93%B1%EB%B6%80/ /#courses 301
+/중등부 /#courses 301
+/중등부/ /#courses 301
+/%EA%B3%A0%EB%93%B1%EB%B6%80 /#courses 301
+/%EA%B3%A0%EB%93%B1%EB%B6%80/ /#courses 301
+/고등부 /#courses 301
+/고등부/ /#courses 301
+/%EC%88%98%EA%B0%95%ED%9B%84%EA%B8%B0 /reviews/ 301
+/%EC%88%98%EA%B0%95%ED%9B%84%EA%B8%B0/ /reviews/ 301
+/수강후기 /reviews/ 301
+/수강후기/ /reviews/ 301
+/%EC%83%81%EB%8B%B4-%EB%B0%8F-%EC%9C%84%EC%B9%98 /about/location/ 301
+/%EC%83%81%EB%8B%B4-%EB%B0%8F-%EC%9C%84%EC%B9%98/ /about/location/ 301
+/상담-및-위치 /about/location/ 301
+/상담-및-위치/ /about/location/ 301
+/INTRO / 301
+/INTRO/ / 301

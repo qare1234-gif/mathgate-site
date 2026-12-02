@@ -95,7 +95,7 @@
 - 로딩: `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=qvd3xyb9nf&callback=…` — 신규 키는 **`ncpKeyId`** (구버전 `ncpClientId`는 공식 문서에서 '변경 전'으로 표시됨)
 - 스크립트는 `about/location.astro`에서만 동적 로드. 인증 실패(`window.navermap_authFailure`), 로드 오류, 10초 시간 초과, JS 꺼짐 → 지도 자리에 주소 카드 + "네이버 지도에서 보기"
 - **좌표: 아직 미기록.** Geocoder는 등록 도메인에서만 동작해 localhost·github.io에서는 조회 불가. `COORDS = null`이면 mathgate.co.kr에서 `geocoder` 서브모듈로 '경기도 파주시 해올2길 2'를 조회하고 콘솔에 `COORDS = { lat, lng }`를 찍음 → 그 값을 `location.astro`의 `COORDS`와 여기에 기록
-- github.io 주소는 키에 등록하지 않음(도메인 이전 예정). 이전 전까지 실서버에서도 주소 카드가 보임
+- `mathgate.pages.dev` 주소는 키에 등록하지 않음(도메인 이전 예정). 도메인 연결 전까지는 주소 카드가 보임
 
 ## 9. Information — 블로그 RSS 카드
 
@@ -107,7 +107,7 @@
 - 데이터가 전혀 없으면 "블로그 글을 지금 불러올 수 없습니다" + 블로그 더보기 버튼 2개
 - 자동 재빌드: `.github/workflows/deploy.yml`에 `schedule: cron '0 21 * * *'` (매일 06:00 KST). `actions/cache`로 `.blog-cache`·`public/blog-thumbs`를 실행 사이에 유지 (key `blog-<run_id>`, restore `blog-`)
   - 저장소 활동이 60일 없으면 GitHub가 예약 실행을 멈춤 → 안내 메일에서 다시 켜기
-  - 즉시 갱신: Actions → Deploy to GitHub Pages → Run workflow
+  - 즉시 갱신: Actions → Deploy to Cloudflare Pages → Run workflow
 
 ## 10. 기존 홈페이지에서 옮긴 내용 (mathgate.co.kr, 2026-12-02)
 
@@ -121,23 +121,23 @@
 ## 12. 기존 홈페이지 주소 → 새 주소
 
 기존 주소 목록은 mathgate.co.kr의 sitemap(`/user-sitemap`)과 메뉴에서 확인 (2026-12-02, 9개 모두 200 응답).
-설정 위치: `astro.config.mjs`의 `redirects`. 도착 주소에 `BASE`가 자동으로 붙어, 도메인 이전 때 `BASE = '/'`만 바꾸면 된다.
+설정 위치: `public/_redirects` (Cloudflare Pages, **301**). 한글 경로는 Cloudflare 문서에 표기 규칙이 없어 퍼센트 인코딩·원문 두 형태와 끝 슬래시 유무까지 모두 적음.
+`wrangler pages dev`로 로컬 확인: 7개 주소 모두 301 → 아래 새 주소, `/Information` 308 → `/Information/`, 없는 주소 404 → 메인 이동.
 
 | 기존 주소 (mathgate.co.kr) | 새 주소 | 방식 |
 |---|---|---|
 | `/` | `/` | 같은 주소 |
-| `/학원인사` | `/about/` (인사말·원장 약력) | 리다이렉트 |
-| `/초등부` | `/#courses` (메인 학년별 과정) | 리다이렉트 |
-| `/중등부` | `/#courses` | 리다이렉트 |
-| `/고등부` | `/#courses` | 리다이렉트 |
+| `/학원인사` | `/about/` (인사말·원장 약력) | 301 |
+| `/초등부` | `/#courses` (메인 학년별 과정) | 301 |
+| `/중등부` | `/#courses` | 301 |
+| `/고등부` | `/#courses` | 301 |
 | `/Information` | `/Information/` | 같은 주소 (새 페이지 경로를 대문자 I로 맞춤) |
-| `/수강후기` | `/reviews/` | 리다이렉트 |
-| `/상담-및-위치` | `/about/location/` (오시는 길) | 리다이렉트 |
-| `/INTRO` | `/` | 리다이렉트 (그 외 주소) |
+| `/수강후기` | `/reviews/` | 301 |
+| `/상담-및-위치` | `/about/location/` (오시는 길) | 301 |
+| `/INTRO` | `/` | 301 (그 외 주소) |
 | 그 밖의 모든 주소 | `/` | `404.astro`가 즉시 메인으로 이동 |
 
-- **GitHub Pages는 서버 301을 지원하지 않는다.** 리다이렉트 주소는 즉시 이동하는 HTML(`meta refresh` 0초 + `canonical` + `noindex`, 응답 200)이고, 그 밖의 주소는 404 응답 후 메인으로 이동한다. 방문자에게는 404가 보이지 않지만, 검색엔진에는 301만큼 확실한 신호가 아니다.
-- 진짜 301이 필요하면: 도메인 DNS를 Cloudflare에 두고 Redirect Rules로 위 표를 301 설정하거나, Netlify·Cloudflare Pages로 배포를 옮겨 `_redirects` 파일 사용.
+- 목록에 없는 주소는 정적 사이트 특성상 404 응답 후 `404.html`이 즉시 메인으로 보낸다 (`/* / 301` 같은 전체 규칙은 Cloudflare에서 실제 페이지에도 적용되므로 쓰지 않음).
 - 이전 후 네이버 서치어드바이저·구글 서치 콘솔에서 새 sitemap(`/sitemap-index.xml`) 제출
 
 ## 11. `[원장님 확인 필요]` 목록
@@ -158,6 +158,10 @@
 - [ ] 관리 시스템: 출결 알림·숙제 관리·보강 정책 등 추가할 관리 항목 (`system.astro` 주석)
 
 **배포**
-- [x] GitHub Pages 배포: `qare1234-gif/mathgate-site` → https://qare1234-gif.github.io/mathgate-site/ (main에 push하면 자동 재배포 + 매일 06:00 KST)
-- [ ] mathgate.co.kr 도메인 이전: `astro.config.mjs`의 `SITE = 'https://mathgate.co.kr'`, `BASE = '/'`로 변경
+- [ ] Cloudflare Pages 전환 (2026-12-02 결정, 이유: Netlify 무료 플랜은 운영 배포 15크레딧/회 · 월 300크레딧 → 월 20회라 매일 재빌드 불가)
+  - 빌드는 GitHub Actions(`deploy.yml`: push + 매일 06:00 KST + 수동), 업로드는 `cloudflare/wrangler-action@v4` → 프로젝트 `mathgate`
+  - 필요한 설정: Cloudflare Pages 프로젝트 `mathgate` 생성(직접 업로드), GitHub Secrets `CLOUDFLARE_API_TOKEN`(Account / Cloudflare Pages / Edit), `CLOUDFLARE_ACCOUNT_ID` — README 3절
+  - `astro.config.mjs`는 이미 `SITE = 'https://mathgate.co.kr'`, `BASE = '/'`
+- [ ] mathgate.co.kr 연결: Cloudflare에 사이트 추가 → 네임서버 교체(루트 도메인은 Cloudflare 네임서버 필수) → Pages Custom domains — README 4절
+- [ ] 예전 GitHub Pages(`qare1234-gif.github.io/mathgate-site`) 끄기
 - [x] `public/og.jpg` 공유 미리보기 이미지 (1200×630, 남색 배경 + 로고 + 대표 문구)
