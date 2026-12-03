@@ -169,11 +169,21 @@ const dt = 'text-sm font-medium text-brand-500';
       mapEl.classList.remove('invisible');
       fallback.classList.add('invisible');
     }
-    window.navermap_authFailure = fail;
-    window.__mathgateMapInit = function () {
+    window.navermap_authFailure = function () { console.warn('[매쓰게이트] 네이버 지도 인증 실패 — Web 서비스 URL 등록 확인'); fail(); };
+    // 서브모듈 없이 불러오면 maps.js가 callback을 라이브러리 준비(jsContentLoaded) 전에 호출한다.
+    // 그때 지도를 만들면 오류 → 주소 카드로 끝나 버렸음(2026-12-03 확인). 그래서 준비될 때까지 0.1초 간격으로 기다렸다가 만든다.
+    // callback과 script onload 둘 다 start를 부르고, 실제 생성은 한 번만(done 플래그).
+    var tries = 0;
+    function start() {
+      if (done) return;
+      var ready = window.naver && naver.maps && naver.maps.jsContentLoaded && naver.maps.Map &&
+        (COORDS || (naver.maps.Service && naver.maps.Service.geocode));
+      if (!ready) {
+        if (++tries < 80) setTimeout(start, 100);
+        return;
+      }
+      done = true;
       try {
-        if (done) return;
-        done = true;
         if (COORDS) return show(new naver.maps.LatLng(COORDS.lat, COORDS.lng));
         naver.maps.Service.geocode({ query: address }, function (status, res) {
           var item = status === naver.maps.Service.Status.OK && res.v2 && res.v2.addresses && res.v2.addresses[0];
@@ -181,23 +191,14 @@ const dt = 'text-sm font-medium text-brand-500';
           console.info('[매쓰게이트] Geocoder 좌표 → COORDS = { lat: ' + item.y + ', lng: ' + item.x + ' }');
           show(new naver.maps.LatLng(Number(item.y), Number(item.x)));
         });
-      } catch (e) { fail(); }
-    };
+      } catch (e) { console.warn('[매쓰게이트] 지도 생성 오류', e); fail(); }
+    }
+    window.__mathgateMapInit = start;
     var s = document.createElement('script');
     s.src = 'https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=' + NCP_KEY_ID + (COORDS ? '' : '&submodules=geocoder') + '&callback=__mathgateMapInit';
     s.async = true;
     s.onerror = fail;
-    // 서브모듈 없이 불러오면 callback이 호출되지 않고, onJSContentLoaded에 넣은 함수도 라이브러리가 덮어써 버린다(2026-12-03 확인).
-    // 그래서 로드 후 0.1초마다 준비 상태(jsContentLoaded)를 확인해 초기화한다. callback이 먼저 오면 그쪽만 실행된다(done 플래그).
-    s.onload = function () {
-      if (COORDS === null) return; // geocoder가 필요한 경우는 callback을 기다림
-      var tries = 0;
-      (function wait() {
-        if (done) return;
-        if (window.naver && naver.maps && naver.maps.jsContentLoaded) return window.__mathgateMapInit();
-        if (++tries < 80) setTimeout(wait, 100);
-      })();
-    };
+    s.onload = start;
     document.head.appendChild(s);
     setTimeout(function () { if (!done) fail(); }, 10000);
   })();
