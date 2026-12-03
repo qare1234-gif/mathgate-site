@@ -187,6 +187,13 @@ const dt = 'text-sm font-medium text-brand-500';
     s.src = 'https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=' + NCP_KEY_ID + (COORDS ? '' : '&submodules=geocoder') + '&callback=__mathgateMapInit';
     s.async = true;
     s.onerror = fail;
+    // 서브모듈 없이 불러오면 callback이 호출되지 않는 경우가 있어(2026-12-03 확인) 로드 완료 시 준비 상태를 직접 확인한다.
+    // 위 callback과 둘 중 먼저 오는 쪽만 실행된다(done 플래그).
+    s.onload = function () {
+      if (COORDS === null || !window.naver || !naver.maps) return; // geocoder가 필요한 경우는 callback을 기다림
+      if (naver.maps.jsContentLoaded) window.__mathgateMapInit();
+      else naver.maps.onJSContentLoaded = window.__mathgateMapInit;
+    };
     document.head.appendChild(s);
     setTimeout(function () { if (!done) fail(); }, 10000);
   })();
