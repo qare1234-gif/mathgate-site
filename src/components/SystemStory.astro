@@ -51,12 +51,12 @@ const communication = [
   <div data-reveal class="mt-12">
     <p class="lg:hidden mb-3 text-sm text-brand-500" aria-hidden="true">← 좌우로 밀어서 보기 →</p>
     <div class="overflow-x-auto bg-panel-flow">
-      <a href={img('system/full-learning-flow.jpg')} data-lightbox class="block min-w-[960px] lg:min-w-0 overflow-hidden cursor-zoom-in" aria-label="전체 학습 플로우 원본 크기로 보기">
-        <!-- 원본 맨 위 흰 줄(약 12px)을 가리려고 음수 margin -->
-        <img src={img('system/full-learning-flow.jpg')} alt="학습 플로우: AI학습현황, AI맞춤진단, 수업, 시험대비, 학습관리, 평가로 이어지는 흐름과 단계별 세부 내용" width="2400" height="1248" loading="lazy" class="w-full h-auto -mt-[0.55%]" />
+      <!-- 페이지에는 2400px, 누르면 4000px(-large). 원본은 CMYK(프로필 없음)라 브라우저와 같은 방식으로 sRGB 변환해 넣음 (2026-12-03) -->
+      <a href={img('system/full-learning-flow-large.jpg')} data-lightbox class="block min-w-[960px] lg:min-w-0 overflow-hidden cursor-zoom-in" aria-label="전체 학습 플로우 크게 보기">
+        <img src={img('system/full-learning-flow.jpg')} alt="전체학습플로우 — 우리 학원은 어떤 시스템으로 학습되나요? 학생별로 AI학습현황과 AI맞춤진단을 거쳐 수업, 시험대비, 학습관리, 평가로 이어지는 흐름. 1 교재채점+AI유형분석, 2 수준별 교재+확인학습, 3 확인학습+클리닉, 4 정기평가/인증평가와 단계별 세부 내용" width="2400" height="1697" loading="lazy" class="w-full h-auto" />
       </a>
     </div>
-    <p class="hidden lg:block mt-3 text-sm text-brand-500">이미지를 누르면 원본 크기로 볼 수 있습니다.</p>
+    <p class="hidden lg:block mt-3 text-sm text-brand-500">이미지를 누르면 크게 볼 수 있습니다.</p>
   </div>
 </section>
 
