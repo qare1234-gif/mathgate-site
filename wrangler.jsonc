@@ -16,7 +16,7 @@
   },
   // 매일 06:07, 18:07 KST (Cloudflare cron은 UTC) → GitHub Actions 재빌드 요청 (worker/index.js의 scheduled)
   "triggers": {
-    "crons": ["7 21 * * *", "7 9 * * *", "35 13 3 12 *"] // 마지막 항목은 2026-12-03 22:35 KST 1회 시험용 (확인 후 삭제)
+    "crons": ["7 21 * * *", "7 9 * * *"]
   },
   // 대시보드 Logs에서 예약 실행 결과([rebuild] 요청 성공/실패) 확인용
   "observability": { "enabled": true }

@@ -109,6 +109,7 @@
   - `.blog-cache/`, `public/blog-thumbs/`는 git 제외
 - 데이터가 전혀 없으면 "블로그 글을 지금 불러올 수 없습니다" + 블로그 더보기 버튼 2개
 - 자동 재빌드(2026-12-03 변경): **Cloudflare Worker `mathgate`의 Cron Trigger**(`wrangler.jsonc` `triggers.crons`: `7 21 * * *`, `7 9 * * *` UTC = 매일 06:07·18:07 KST)가 `worker/index.js`의 `scheduled`에서 GitHub API `POST /repos/qare1234-gif/mathgate-site/actions/workflows/deploy.yml/dispatches`(ref main)를 호출 → 이벤트 `workflow_dispatch`로 빌드·배포. Cloudflare 비밀값 `GITHUB_TOKEN`(fine-grained, 이 저장소만, Actions: Read and write) 필요 — README 3-1절. 결과는 Cloudflare Logs `[rebuild] 요청 성공/실패`
+  - 동작 확인: 2026-12-03 22:35 KST 시험 예약 → GitHub 실행 #47117322924 (event `workflow_dispatch`, 22:35:35 시작 → 22:36:49 성공). 첫 시험(배포 4분 뒤 22:09)은 Cloudflare 예약 반영 대기(최대 약 15분)로 실행 안 됨 → 예약을 바꾼 직후에는 15분 이상 여유를 둘 것
   - 이유: GitHub 자체 schedule(`deploy.yml`의 cron 06:07·18:07)이 12-03 06:00·18:07 두 번 연속 시작되지 않음(설정·계정 정상). GitHub schedule은 예비로 그대로 둠(둘 다 돌면 concurrency로 차례대로 실행)
   - `actions/cache`로 `.blog-cache`·`public/blog-thumbs`를 실행 사이에 유지 (key `blog-<run_id>`, restore `blog-`)
   - Worker에 스크립트가 생겼지만 정적 파일은 스크립트를 거치지 않고, 없는 주소만 `env.ASSETS.fetch`로 넘김 → _redirects 301·404.html 동작 동일(wrangler dev로 확인)
