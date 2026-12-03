@@ -90,16 +90,14 @@
 - 하위 페이지: 상단 `PageHead.astro`(950), 본문 paper, 하단 `CallBand.astro`
 - **상담 신청** (`/contact/`, `contact.astro`): 상담 신청·상담 안내·오시는 길을 한 페이지로. 모든 [상담 신청] 버튼과 서브메뉴 '상담 안내' → 맨 위, '오시는 길' → `#location`. 구성: 상단(제목·문자 안내) → 연락 방법 카드(전화 tel: / 문자 — 모바일·태블릿 sms:, 데스크톱 안내만 / 카카오톡 — `site.kakao`가 있을 때만, 없으면 2칸) → 상담 진행 순서 STEP 01~03 → 오시는 길 2단(왼쪽 운영시간·주소·대중교통·SNS / 오른쪽 지도 sticky + '매쓰게이트 수학전문학원 · 태산W타워 7층' 카드, 모바일은 텍스트 → 지도). 예전 `/about/consult` → `/contact/`, `/about/location` → `/contact/#location` 301
 
-## 8. 오시는 길 — 네이버 지도
+## 8. 오시는 길 — 지도 (2026-12-03 구글 embed로 변경)
 
-- 네이버 클라우드 Maps JS v3, client ID `qvd3xyb9nf` (등록 도메인 mathgate.co.kr)
-- 로딩: `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=qvd3xyb9nf&callback=…` — 신규 키는 **`ncpKeyId`** (구버전 `ncpClientId`는 공식 문서에서 '변경 전'으로 표시됨)
-- 스크립트는 `contact.astro`(상담 및 위치)에서만 동적 로드. 인증 실패(`window.navermap_authFailure`), 로드 오류, 10초 시간 초과, JS 꺼짐 → 지도 자리에 주소 카드 + "네이버 지도에서 보기"
-- **좌표: `{ lat: 37.7341681, lng: 126.7304958 }`** — '경기도 파주시 해올2길 2'를 mathgate.co.kr에서 Geocoder(`submodules=geocoder`)로 조회 (2026-12-03). `contact.astro`의 `COORDS`에 고정했으므로 이제 geocoder 서브모듈은 로드하지 않음
-- 인증 확인(2026-12-03, mathgate.co.kr/contact/): `/v3/auth?ncpKeyId=qvd3xyb9nf` 200, `navermap_authFailure` 호출 없음, 콘솔 오류 없음, 타일 정상 수신
-- **흰 화면 원인:** 네이버 지도가 지도 요소(#map)에 `position: relative`를 직접 넣어 `absolute inset-0`이 풀리고 높이가 0px이 됨 → 바깥 상자(`absolute inset-0`)가 크기를 잡고 #map은 `w-full h-full`로 수정
-- 네이버 클라우드 콘솔 Web 서비스 URL: `https://mathgate.co.kr`, `https://www.mathgate.co.kr` (www도 같은 사이트가 열림)
-- workers.dev 주소는 키에 등록하지 않음 → 그 주소에서는 주소 카드가 보임(정상)
+- **네이버 지도 JS API는 쓰지 않음** (스크립트·인증 실패 처리·주소 카드 대체 로직 모두 삭제). 네이버 클라우드 Maps 키 `qvd3xyb9nf`는 사이트에서 더 이상 사용하지 않음
+- 지도 표시: 구글 지도 embed iframe(API 키 없음) — `https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1s37.7341681,126.7304958!6i17!3m1!1sko!5m1!1sko` (zoom 17, 한국어)
+- 좌표 `37.7341681, 126.7304958`: '경기도 파주시 해올2길 2'를 네이버 Geocoder로 조회한 값 (`contact.astro`의 `COORDS`)
+- 지도 위 투명 링크(`<a>` absolute inset-0)가 지도를 덮음 → 어디를 눌러도 네이버 지도(`site.ts`의 `naverPlace`) 새 창. 마우스를 올리거나 키보드로 포커스하면 아래쪽에 "네이버 지도에서 길찾기 ↗" 표시. 지도 iframe 자체는 조작 불가(의도)
+- 모바일: `naverPlace` 주소는 모바일 브라우저에서 `map.naver.com/?query=매쓰게이트&app=Y&appSchemeName=nmap…`로 301 → 네이버 지도 앱이 있으면 앱, 없으면 모바일 웹 (curl로 iPhone·Android UA 확인)
+- 지도 아래 '매쓰게이트 수학전문학원 · 태산W타워 7층' 카드와 '네이버 지도에서 보기' 링크 유지
 
 ## 9. Information — 블로그 RSS 카드
 

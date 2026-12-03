@@ -7,11 +7,11 @@ import PageHead from '../components/PageHead.astro';
 import Hex from '../components/Hex.astro';
 import { blogs, naverPlace, site } from '../data/site';
 
-// 네이버 클라우드 Maps JS v3 (신규 키 → ncpKeyId 파라미터). 등록 도메인: mathgate.co.kr
-const NCP_KEY_ID = 'qvd3xyb9nf';
-// 학원 좌표: '경기도 파주시 해올2길 2'를 mathgate.co.kr에서 Geocoder로 조회한 값 (2026-12-03, PROJECT_STATE.md 8절).
-// null로 두면 Geocoder로 다시 조회하고 콘솔에 값을 찍는다.
-const COORDS: { lat: number; lng: number } | null = { lat: 37.7341681, lng: 126.7304958 };
+// 지도: 구글 지도 embed(API 키 없음). 좌표는 네이버 Geocoder로 조회한 '경기도 파주시 해올2길 2' (2026-12-03).
+// 지도 위에 투명 링크를 덮어 어디를 눌러도 네이버 지도(site.ts의 naverPlace)가 새 창으로 열린다.
+const COORDS = { lat: 37.7341681, lng: 126.7304958 };
+// maps.google.com/maps?q=…&z=17&output=embed 가 리다이렉트되는 최종 embed 주소 (zoom 17, 한국어)
+const mapEmbed = `https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1s${COORDS.lat},${COORDS.lng}!6i17!3m1!1sko!5m1!1sko`;
 
 const steps = [
   { name: '전화', body: '전화나 문자로 상담을 신청합니다.' },
@@ -126,18 +126,15 @@ const dt = 'text-sm font-medium text-brand-500';
         </div>
       </dl>
 
-      <!-- 지도: 데스크톱은 스크롤해도 따라옴. 로딩 전·실패 시(인증 오류, 차단, JS 꺼짐)에는 주소 카드 -->
+      <!-- 지도: 데스크톱은 스크롤해도 따라옴. 구글 지도 위 투명 링크 → 네이버 지도(새 창) -->
       <div class="lg:sticky lg:top-28">
-        <div class="relative aspect-[4/3] lg:aspect-auto lg:h-[calc(100vh-15rem)] lg:min-h-[26rem] lg:max-h-[44rem] border border-line bg-white">
-          <div id="map-fallback" class="absolute inset-0 flex flex-col items-start justify-end lg:justify-center gap-5 p-8 md:p-10 lg:p-14">
-            <p class="display-label text-sm text-lilac-600">Address</p>
-            <p class="text-xl md:text-2xl font-semibold leading-[1.45] tracking-[-0.02em] text-brand-900">{site.address}</p>
-            <a href={naverPlace} target="_blank" rel="noopener" class="inline-flex items-center h-12 px-6 bg-brand-900 text-paper font-semibold hover:bg-brand-950 transition-colors">네이버 지도에서 보기</a>
-          </div>
-          <!-- 네이버 지도는 #map에 position:relative를 직접 넣어 absolute/inset이 풀린다 → 크기는 바깥 상자가 잡고 #map은 w-full h-full -->
-          <div class="absolute inset-0">
-            <div id="map" class="w-full h-full invisible" role="region" aria-label="매쓰게이트 위치 지도"></div>
-          </div>
+        <div class="group relative aspect-[4/3] lg:aspect-auto lg:h-[calc(100vh-15rem)] lg:min-h-[26rem] lg:max-h-[44rem] border border-line bg-panel-lilac overflow-hidden">
+          <iframe src={mapEmbed} title="매쓰게이트 수학전문학원 위치 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" class="absolute inset-0 w-full h-full border-0" tabindex="-1" aria-hidden="true"></iframe>
+          <a href={naverPlace} target="_blank" rel="noopener" aria-label="네이버 지도에서 길찾기 (새 창)" class="absolute inset-0 flex items-end justify-center p-5 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-brand-900">
+            <span class="inline-flex items-center gap-2 h-10 px-4 bg-brand-900 text-paper text-sm font-semibold opacity-0 translate-y-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0">
+              네이버 지도에서 길찾기 <span aria-hidden="true">↗</span>
+            </span>
+          </a>
         </div>
         <!-- 지도 아래 라벨 카드 -->
         <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border border-t-0 border-line bg-white px-6 py-5">
@@ -151,55 +148,3 @@ const dt = 'text-sm font-medium text-brand-500';
     </div>
   </section>
 </Base>
-
-<!-- 지도 스크립트는 이 페이지에서만 로드. 어떤 실패에도 주소 카드가 남는다 -->
-<script is:inline define:vars={{ NCP_KEY_ID, COORDS, address: '경기도 파주시 해올2길 2' }}>
-  (function () {
-    var mapEl = document.getElementById('map');
-    var fallback = document.getElementById('map-fallback');
-    var done = false;
-    function fail() {
-      done = true;
-      if (mapEl) { mapEl.classList.add('invisible'); mapEl.innerHTML = ''; }
-      if (fallback) fallback.classList.remove('invisible');
-    }
-    function show(latlng) {
-      var map = new naver.maps.Map(mapEl, { center: latlng, zoom: 17, scrollWheel: false });
-      new naver.maps.Marker({ position: latlng, map: map, title: '매쓰게이트' });
-      mapEl.classList.remove('invisible');
-      fallback.classList.add('invisible');
-    }
-    window.navermap_authFailure = function () { console.warn('[매쓰게이트] 네이버 지도 인증 실패 — Web 서비스 URL 등록 확인'); fail(); };
-    // 서브모듈 없이 불러오면 maps.js가 callback을 라이브러리 준비(jsContentLoaded) 전에 호출한다.
-    // 그때 지도를 만들면 오류 → 주소 카드로 끝나 버렸음(2026-12-03 확인). 그래서 준비될 때까지 0.1초 간격으로 기다렸다가 만든다.
-    // callback과 script onload 둘 다 start를 부르고, 실제 생성은 한 번만(done 플래그).
-    var tries = 0;
-    function start() {
-      if (done) return;
-      var ready = window.naver && naver.maps && naver.maps.jsContentLoaded && naver.maps.Map &&
-        (COORDS || (naver.maps.Service && naver.maps.Service.geocode));
-      if (!ready) {
-        if (++tries < 80) setTimeout(start, 100);
-        return;
-      }
-      done = true;
-      try {
-        if (COORDS) return show(new naver.maps.LatLng(COORDS.lat, COORDS.lng));
-        naver.maps.Service.geocode({ query: address }, function (status, res) {
-          var item = status === naver.maps.Service.Status.OK && res.v2 && res.v2.addresses && res.v2.addresses[0];
-          if (!item) return fail();
-          console.info('[매쓰게이트] Geocoder 좌표 → COORDS = { lat: ' + item.y + ', lng: ' + item.x + ' }');
-          show(new naver.maps.LatLng(Number(item.y), Number(item.x)));
-        });
-      } catch (e) { console.warn('[매쓰게이트] 지도 생성 오류', e); fail(); }
-    }
-    window.__mathgateMapInit = start;
-    var s = document.createElement('script');
-    s.src = 'https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=' + NCP_KEY_ID + (COORDS ? '' : '&submodules=geocoder') + '&callback=__mathgateMapInit';
-    s.async = true;
-    s.onerror = fail;
-    s.onload = start;
-    document.head.appendChild(s);
-    setTimeout(function () { if (!done) fail(); }, 10000);
-  })();
-</script>
