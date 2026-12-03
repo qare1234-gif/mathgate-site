@@ -37,6 +37,18 @@
    - 옛 주소 301 확인: `bash scripts/check-redirects.sh https://mathgate.<계정>.workers.dev`
 6. 예전 GitHub Pages는 Settings → Pages에서 끄기 (더 이상 갱신되지 않음)
 
+## 3-1. 하루 2회 자동 재빌드 (Cloudflare Cron → GitHub Actions)
+GitHub 자체 예약 실행이 돌지 않아(2026-12-03), Worker `mathgate`의 Cron Trigger(매일 06:07·18:07 KST, `wrangler.jsonc`)가
+`worker/index.js`에서 GitHub Actions `deploy.yml`을 실행시킨다. 카드·유료 플랜 필요 없음.
+
+**처음 한 번 설정 — GitHub 토큰**
+1. GitHub 오른쪽 위 프로필 → Settings → 왼쪽 맨 아래 **Developer settings** → Personal access tokens → **Fine-grained tokens** → Generate new token
+2. Token name: `mathgate-rebuild` / Expiration: 가능한 가장 긴 기간 (만료되면 다시 발급해 4번 반복)
+3. Repository access: **Only select repositories** → `qare1234-gif/mathgate-site`
+4. Permissions → Repository permissions → **Actions: Read and write** (Metadata: Read-only는 자동) → Generate token → 토큰 복사
+5. Cloudflare 대시보드 → Workers & Pages → `mathgate` → Settings → **Variables and Secrets** → Add → Type: **Secret**, Name: `GITHUB_TOKEN`, Value: 복사한 토큰 → Deploy
+6. 확인: 예약 시간 후 GitHub Actions 목록에 이벤트 `workflow_dispatch` 실행이 생기면 정상. Cloudflare `mathgate` → Logs에 `[rebuild] 요청 성공`
+
 ## 4. mathgate.co.kr 도메인 연결 (확인 끝난 뒤)
 `astro.config.mjs`는 이미 `SITE = 'https://mathgate.co.kr'`, `BASE = '/'`로 되어 있다.
 1. Cloudflare → Add a site → `mathgate.co.kr` (Free) → 안내받은 네임서버 2개로 도메인 등록 업체의 네임서버 교체 (Worker에 도메인을 붙이려면 도메인이 Cloudflare에 있어야 함)
