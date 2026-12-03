@@ -178,15 +178,17 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
         <ul class="mt-8 border-t border-lilac-300/25">
           {courses.map((c) => (
             <li class="border-b border-lilac-300/25">
-              <a href={url('contact')} class="group grid gap-2 lg:grid-cols-[7rem_1fr_13rem_10rem_1.5rem] lg:gap-8 py-7 lg:items-baseline">
+              <a href={url('contact')} class="group grid gap-2 lg:grid-cols-[7rem_1fr_12rem_11rem_1.5rem] lg:gap-8 py-7 lg:items-baseline">
                 <span class="text-xl font-semibold group-hover:text-lilac-300 transition-colors">{c.title}</span>
                 <span class="text-white/70 max-w-2xl">{c.body}</span>
                 <span class="mt-2 lg:mt-0 text-sm text-white/55">{c.schedule}</span>
-                <span class="grid gap-1 lg:text-right">
+                <!-- 수강료: 금액 아래에 '1개월 · 총 ○분'. 초등부는 3·4학년 / 5·6학년 두 줄 -->
+                <span class="grid gap-3 lg:text-right">
                   {c.fees.map((f) => (
                     <span class="block">
                       {f.label && <span class="mr-3 text-sm text-white/55">{f.label}</span>}
                       <span class="font-display text-lg tracking-[0.04em]">{f.amount}</span><span class="ml-0.5 text-sm">원</span>
+                      <span class="block mt-0.5 text-xs text-white/50">{f.term} · 총 <span class="font-display tracking-[0.04em]">{f.minutes}</span>분</span>
                     </span>
                   ))}
                 </span>
@@ -195,7 +197,10 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
             </li>
           ))}
         </ul>
-        <p class="mt-6 text-sm text-white/55">자세한 상담은 <a href={`tel:${site.phone}`} class="font-display tracking-[0.08em] text-white/75 hover:text-lilac-300 transition-colors">{site.phone}</a></p>
+        <div class="mt-6 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 text-sm text-white/55">
+          <p>자세한 상담은 <a href={`tel:${site.phone}`} class="font-display tracking-[0.08em] text-white/75 hover:text-lilac-300 transition-colors">{site.phone}</a></p>
+          <p>{site.registration}</p>
+        </div>
       </div>
     </div>
   </section>
