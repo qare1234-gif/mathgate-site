@@ -4,8 +4,8 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { site, url } from '../data/site';
 
-interface Props { title?: string; description?: string; }
-const { title, description = site.description } = Astro.props;
+interface Props { title?: string; description?: string; noindex?: boolean }
+const { title, description = site.description, noindex = false } = Astro.props;
 // 페이지마다 다른 제목이 붙어 검색 결과에서 구분됩니다.
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | 파주 운정 초·중·고 수학`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -24,7 +24,7 @@ const ogImage = new URL(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/og.jpg`,
     <script is:inline>document.documentElement.classList.add('js');</script>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />

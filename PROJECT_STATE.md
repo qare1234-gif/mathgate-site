@@ -95,8 +95,11 @@
 - 네이버 클라우드 Maps JS v3, client ID `qvd3xyb9nf` (등록 도메인 mathgate.co.kr)
 - 로딩: `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=qvd3xyb9nf&callback=…` — 신규 키는 **`ncpKeyId`** (구버전 `ncpClientId`는 공식 문서에서 '변경 전'으로 표시됨)
 - 스크립트는 `contact.astro`(상담 및 위치)에서만 동적 로드. 인증 실패(`window.navermap_authFailure`), 로드 오류, 10초 시간 초과, JS 꺼짐 → 지도 자리에 주소 카드 + "네이버 지도에서 보기"
-- **좌표: 아직 미기록.** Geocoder는 등록 도메인에서만 동작해 localhost·github.io에서는 조회 불가. `COORDS = null`이면 mathgate.co.kr에서 `geocoder` 서브모듈로 '경기도 파주시 해올2길 2'를 조회하고 콘솔에 `COORDS = { lat, lng }`를 찍음 → 그 값을 `contact.astro`의 `COORDS`와 여기에 기록
-- workers.dev 주소는 키에 등록하지 않음(도메인 이전 예정). 도메인 연결 전까지는 주소 카드가 보임
+- **좌표: `{ lat: 37.7341681, lng: 126.7304958 }`** — '경기도 파주시 해올2길 2'를 mathgate.co.kr에서 Geocoder(`submodules=geocoder`)로 조회 (2026-12-03). `contact.astro`의 `COORDS`에 고정했으므로 이제 geocoder 서브모듈은 로드하지 않음
+- 인증 확인(2026-12-03, mathgate.co.kr/contact/): `/v3/auth?ncpKeyId=qvd3xyb9nf` 200, `navermap_authFailure` 호출 없음, 콘솔 오류 없음, 타일 정상 수신
+- **흰 화면 원인:** 네이버 지도가 지도 요소(#map)에 `position: relative`를 직접 넣어 `absolute inset-0`이 풀리고 높이가 0px이 됨 → 바깥 상자(`absolute inset-0`)가 크기를 잡고 #map은 `w-full h-full`로 수정
+- 네이버 클라우드 콘솔 Web 서비스 URL: `https://mathgate.co.kr`, `https://www.mathgate.co.kr` (www도 같은 사이트가 열림)
+- workers.dev 주소는 키에 등록하지 않음 → 그 주소에서는 주소 카드가 보임(정상)
 
 ## 9. Information — 블로그 RSS 카드
 
@@ -151,6 +154,23 @@
   - 도메인 연결 전: GitHub 저장소 Variables에 `SHARE_URL` = workers.dev 주소 → 미리보기 이미지가 workers.dev의 og.jpg를 가리킴 (mathgate.co.kr/og.jpg는 옛 사이트라 404, 2026-12-02 확인)
   - 도메인 연결 후: Variable `SHARE_URL` 삭제 → 다시 mathgate.co.kr
 - 카카오톡은 한 번 읽은 미리보기를 캐시한다. 고친 뒤에도 비어 보이면 카카오 developers의 **공유 디버거**(도구 → 공유 디버거)에서 주소를 넣고 캐시 초기화
+
+## 14. 검색 설명 · robots · sitemap (2026-12-03, 도메인 연결 후)
+
+| 페이지 | meta description (= og:description) |
+|---|---|
+| 메인 | 파주 운정 해오름마을 초·중·고 수학전문학원 매쓰게이트. 한 반 최대 6명, 학년별 전담 강사, 매월 학습 진단 리포트로 관리합니다. 상담 031-941-7877 (`site.description`) |
+| 인사말·원장 약력 | 매쓰게이트 원장 인사말과 약력. 대치동 미래학원 입시전략실장, 압구정 연세학원 원장 등을 거쳐 2023년 파주 운정 해오름마을에 문을 열었습니다. |
+| 교육 철학 | 수학을 쉽게 잘 할 수 있으려면. 매쓰게이트 수학전문학원의 교육 철학입니다. |
+| 관리 시스템 | AI 진단, 실시간 학습 확인, 다각도 데이터 시각화, 365일 학습 커뮤니케이션. 매쓰게이트의 학습 관리 방식입니다. |
+| Information | 파주 운정 매쓰게이트 수학전문학원 네이버 블로그의 최근 글. 학년별 수학 공부법과 학습 정보를 모았습니다. |
+| 수강후기 | 매쓰게이트 원장님에게 배운 제자들의 수강후기. 서울대·연세대·고려대 등에 합격한 학생들이 직접 쓴 이야기입니다. |
+| 상담 신청 | 매쓰게이트 상담 신청과 오시는 길. 전화 031-941-7877, 문자로 편하게 문의해 주세요. (주소) |
+| 404 | `noindex` (검색 제외, canonical 없음) |
+
+- `public/robots.txt`: `User-agent: *` / `Allow: /` / `Sitemap: https://mathgate.co.kr/sitemap-index.xml`. Cloudflare가 자동으로 붙이는 content-signal 주석은 그 위에 함께 나옴
+- sitemap: `https://mathgate.co.kr/sitemap-index.xml` → `sitemap-0.xml`, 7개 페이지 모두 mathgate.co.kr 기준 (404·리다이렉트 제외)
+- `www.mathgate.co.kr`도 같은 사이트가 200으로 열림. canonical이 mathgate.co.kr이라 검색에는 문제없음. 한 주소로 모으려면 Cloudflare 대시보드 Rules → Redirect Rules에서 www → mathgate.co.kr 301
 
 ## 11. `[원장님 확인 필요]` 목록
 

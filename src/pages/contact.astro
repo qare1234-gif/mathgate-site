@@ -9,9 +9,9 @@ import { blogs, naverPlace, site } from '../data/site';
 
 // 네이버 클라우드 Maps JS v3 (신규 키 → ncpKeyId 파라미터). 등록 도메인: mathgate.co.kr
 const NCP_KEY_ID = 'qvd3xyb9nf';
-// 학원 좌표 (Geocoder로 한 번 조회해 고정). null이면 등록 도메인에서 Geocoder로 조회하고 콘솔에 값을 찍는다.
-// TODO: mathgate.co.kr에서 콘솔에 찍힌 값을 여기에 넣고 PROJECT_STATE.md에 기록
-const COORDS: { lat: number; lng: number } | null = null;
+// 학원 좌표: '경기도 파주시 해올2길 2'를 mathgate.co.kr에서 Geocoder로 조회한 값 (2026-12-03, PROJECT_STATE.md 8절).
+// null로 두면 Geocoder로 다시 조회하고 콘솔에 값을 찍는다.
+const COORDS: { lat: number; lng: number } | null = { lat: 37.7341681, lng: 126.7304958 };
 
 const steps = [
   { name: '전화', body: '전화나 문자로 상담을 신청합니다.' },
@@ -134,7 +134,10 @@ const dt = 'text-sm font-medium text-brand-500';
             <p class="text-xl md:text-2xl font-semibold leading-[1.45] tracking-[-0.02em] text-brand-900">{site.address}</p>
             <a href={naverPlace} target="_blank" rel="noopener" class="inline-flex items-center h-12 px-6 bg-brand-900 text-paper font-semibold hover:bg-brand-950 transition-colors">네이버 지도에서 보기</a>
           </div>
-          <div id="map" class="absolute inset-0 invisible" role="region" aria-label="매쓰게이트 위치 지도"></div>
+          <!-- 네이버 지도는 #map에 position:relative를 직접 넣어 absolute/inset이 풀린다 → 크기는 바깥 상자가 잡고 #map은 w-full h-full -->
+          <div class="absolute inset-0">
+            <div id="map" class="w-full h-full invisible" role="region" aria-label="매쓰게이트 위치 지도"></div>
+          </div>
         </div>
         <!-- 지도 아래 라벨 카드 -->
         <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border border-t-0 border-line bg-white px-6 py-5">

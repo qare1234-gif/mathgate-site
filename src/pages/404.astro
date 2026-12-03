@@ -3,7 +3,7 @@
 import Base from '../layouts/Base.astro';
 import { url } from '../data/site';
 ---
-<Base title="페이지를 찾을 수 없습니다">
+<Base title="페이지를 찾을 수 없습니다" noindex>
   <meta http-equiv="refresh" content={`0; url=${url()}`} slot="head" />
   <section class="mx-auto max-w-[1200px] px-5 py-24 md:py-32">
     <p class="display-label text-sm text-lilac-600">404</p>
