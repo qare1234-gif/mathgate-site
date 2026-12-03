@@ -81,7 +81,8 @@
          ├ 인사말 · 원장 약력   /about
          ├ 교육 철학            /about/philosophy
          ├ 오시는 길            /contact/#location
-         └ 상담 안내            /contact/ (상담 신청 페이지 맨 위)
+         ├ 상담 안내            /contact/ (상담 신청 페이지 맨 위)
+         └ 수강료              /#courses (메인 학년별 과정·수강료 섹션, 2026-12-03 원장님 요청으로 추가)
          관리 시스템 /system · Information /Information (기존 홈페이지와 같은 주소, 대문자 I) · 수강후기 /reviews
 ```
 - '수업 안내' 메뉴와 `/classes/*` 페이지(초·중·고·수강료)는 삭제. 단계별 학습·학년별 과정·내신·수능 섹션은 메인에 있음

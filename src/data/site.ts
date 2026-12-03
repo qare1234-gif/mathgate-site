@@ -30,6 +30,7 @@ export const nav = [
       // '오시는 길'·'상담 안내'는 상담 신청 페이지(/contact/)로: 상담 안내는 맨 위, 오시는 길은 #location
       { label: '오시는 길', href: 'contact#location' },
       { label: '상담 안내', href: 'contact' },
+      { label: '수강료', href: '#courses' }, // 메인 페이지 학년별 과정·수강료 섹션(id="courses")으로 이동
     ],
   },
   { label: '관리 시스템', href: 'system' },
