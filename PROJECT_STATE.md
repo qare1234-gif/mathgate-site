@@ -106,7 +106,7 @@
   - 결과 `.blog-cache/blog.json`. 피드 실패 시 지난 결과 유지(한쪽만 실패하면 그 블로그 글만 지난 결과에서). 어떤 경우에도 exit 0
   - `.blog-cache/`, `public/blog-thumbs/`는 git 제외
 - 데이터가 전혀 없으면 "블로그 글을 지금 불러올 수 없습니다" + 블로그 더보기 버튼 2개
-- 자동 재빌드: `.github/workflows/deploy.yml`에 `schedule: cron '0 21 * * *'` (매일 06:00 KST). `actions/cache`로 `.blog-cache`·`public/blog-thumbs`를 실행 사이에 유지 (key `blog-<run_id>`, restore `blog-`)
+- 자동 재빌드: `.github/workflows/deploy.yml`에 `schedule: cron '7 21 * * *'`, `'7 9 * * *'` (매일 06:07·18:07 KST. 2026-12-03 정각 06:00 예약이 GitHub에서 건너뛰어져 정각을 피하고 하루 2회로 변경). `actions/cache`로 `.blog-cache`·`public/blog-thumbs`를 실행 사이에 유지 (key `blog-<run_id>`, restore `blog-`)
   - 저장소 활동이 60일 없으면 GitHub가 예약 실행을 멈춤 → 안내 메일에서 다시 켜기
   - 즉시 갱신: Actions → Deploy to Cloudflare Workers → Run workflow
 
@@ -171,7 +171,7 @@
 
 **배포**
 - [ ] Cloudflare Worker 전환 (2026-12-02 결정. Netlify 무료 플랜은 운영 배포 15크레딧/회 · 월 300크레딧 → 월 20회라 매일 재빌드 불가. Cloudflare에서 Pages 대신 Worker `mathgate`로 생성됨)
-  - 빌드는 GitHub Actions(`deploy.yml`: push + 매일 06:00 KST + 수동), 배포는 `cloudflare/wrangler-action@v4`의 `wrangler deploy` (`wrangler.jsonc`: 정적 자산 `./dist`, `not_found_handling: 404-page`, `html_handling: auto-trailing-slash`)
+  - 빌드는 GitHub Actions(`deploy.yml`: push + 매일 06:07·18:07 KST + 수동), 배포는 `cloudflare/wrangler-action@v4`의 `wrangler deploy` (`wrangler.jsonc`: 정적 자산 `./dist`, `not_found_handling: 404-page`, `html_handling: auto-trailing-slash`)
   - 필요한 설정: GitHub Secrets `CLOUDFLARE_API_TOKEN`(Edit Cloudflare Workers 템플릿), `CLOUDFLARE_ACCOUNT_ID` — README 3절
   - `astro.config.mjs`는 이미 `SITE = 'https://mathgate.co.kr'`, `BASE = '/'`
 - [ ] mathgate.co.kr 연결: Cloudflare에 사이트 추가 → 네임서버 교체(루트 도메인은 Cloudflare 네임서버 필수) → Worker Settings → Domains & Routes → Custom domain — README 4절

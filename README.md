@@ -25,7 +25,7 @@
 
 ## 3. 배포: Cloudflare Worker `mathgate` (GitHub Actions에서 빌드 → `wrangler deploy`)
 저장소: `qare1234-gif/mathgate-site` (같은 계정의 `mathgate`는 별개 Next.js 프로젝트라 건드리지 않음)
-`main`에 push할 때, 그리고 매일 06:00 KST에 `.github/workflows/deploy.yml`이 빌드해서 Worker `mathgate`(정적 자산만, 설정 `wrangler.jsonc`)에 올린다.
+`main`에 push할 때, 그리고 매일 06:07·18:07 KST에 `.github/workflows/deploy.yml`이 빌드해서 Worker `mathgate`(정적 자산만, 설정 `wrangler.jsonc`)에 올린다.
 주소: `https://mathgate.<계정 서브도메인>.workers.dev`. 기존 홈페이지 주소 301 리다이렉트는 `public/_redirects` (PROJECT_STATE.md 12절).
 
 **처음 한 번 설정**

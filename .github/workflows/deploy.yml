@@ -4,9 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # Information(블로그 카드) 갱신용 하루 1회 재빌드: 매일 06:00 KST (= 21:00 UTC)
+  # Information(블로그 카드) 갱신용 재빌드: 매일 06:07, 18:07 KST (= 21:07, 09:07 UTC)
+  # 정각은 GitHub 예약 실행이 몰려 건너뛰어질 수 있어 7분으로 피함 (2026-12-03 06:00 실행 누락). 하루 2회라 한 번 빠져도 당일 갱신
   schedule:
-    - cron: '0 21 * * *'
+    - cron: '7 21 * * *'
+    - cron: '7 9 * * *'
 
 permissions:
   contents: read
