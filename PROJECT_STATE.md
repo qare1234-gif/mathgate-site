@@ -39,7 +39,7 @@
 - 헤더: `mathgate-logo-notag.svg`(paper 배경, 남색 워드마크), 높이 데스크톱 40px(`lg:h-10`) / 모바일 28px(`h-7`)
 - 어두운 배경 위: `mathgate-logo-reverse-notag.svg`
 - 푸터: `mathgate-logo-reverse.svg` ("수학의 시작" 태그라인 포함)
-- 파비콘: `mathgate-symbol.svg` (`Base.astro`에서 연결. `public/favicon.svg`는 이전 파일이라 쓰지 않음)
+- 파비콘 (2026-12-04): `mathgate-symbol.svg`를 흰 바탕 정사각형에 넣어 생성 — `/favicon.ico`(16·32·48 PNG 내장), `/favicon-32x32.png`, `/favicon-192x192.png`, `/apple-touch-icon.png`(180, 여백 12%). `Base.astro`에서 ico·png·svg·apple-touch-icon 모두 연결. 투명 배경은 어두운 화면에서 머리 부분(남색)이 사라져 흰 바탕 사용. `public/favicon.svg`는 이전 파일이라 쓰지 않음
 - 다시 그리거나 폰트로 재현하지 않는다.
 
 ## 4. 육각 모티프 규칙
