@@ -3,7 +3,7 @@ export const site = {
   name: '매쓰게이트 수학전문학원',
   shortName: '매쓰게이트',
   phone: '031-941-7877',
-  sms: '010-5195-7877', // 문자 상담 번호 (상담 신청 페이지 '문자 남기기'). 전화는 phone
+  sms: '010-5195-7877', // 문자 상담 번호 (2026-12-04 상담 신청 개편으로 화면에서는 쓰지 않음, 보관용)
   registration: '파주교육지원청 등록 제1868호',
   address: '경기도 파주시 해올2길 2 태산W타워 704, 705호 (파리바게뜨 7층)',
   hours: '월–토 오후 2:00 – 10:00 / 일요일·공휴일 휴일', // 운영시간
@@ -13,7 +13,6 @@ export const site = {
     { when: '일요일 및 공휴일', time: '오후 3:00 ~ 6:00' },
   ],
   kakao: '', // TODO: 카카오톡 채널 주소 (예: https://pf.kakao.com/_xxxx)
-  naverMap: '', // TODO: 네이버 지도 공유 링크 (현재는 아래 naverPlace 사용)
   blog: '', // 블로그 주소는 아래 blogs 배열
   // 메인 페이지 검색 설명·og:description (다른 페이지는 각 페이지에서 따로 지정)
   description: '파주 운정 해오름마을 초·중·고 수학전문학원 매쓰게이트. 한 반 최대 6명, 학년별 전담 강사, 매월 학습 진단 리포트로 관리합니다. 상담 031-941-7877',
@@ -40,13 +39,15 @@ export const nav = [
 
 // 헤더 바로가기 아이콘 (메인메뉴와 [상담 신청] 사이). 새 창으로 열림.
 // 블로그 제목은 각 RSS의 채널 제목 (2026-12-02 기준). 호버 툴팁·스크린리더 라벨로 쓰임.
-// TODO: 플레이스 링크는 검색 URL이라 환경에 따라 검색 목록이 뜰 수 있음. place ID 주소로 교체 권장.
 export const blogs = [
   { href: 'https://blog.naver.com/mathgate100', title: '매쓰게이트(mathgate) 수학전문학원' },
   { href: 'https://blog.naver.com/mathgate_2023', title: '매쓰게이트 수학학원' },
 ];
-export const naverPlace =
-  'https://map.naver.com/p/search/%EB%A7%A4%EC%93%B0%EA%B2%8C%EC%9D%B4%ED%8A%B8?c=15.00,0,0,0,dh&placePath=%2Fhome%3Ffrom%3Dmap%26fromPanelNum%3D1%26additionalHeight%3D76%26timestamp%3D202612022113%26locale%3Dko%26svcName%3Dmap_pcv5%26searchText%3D%EB%A7%A4%EC%93%B0%EA%B2%8C%EC%9D%B4%ED%8A%B8';
+// 네이버 플레이스 고유 주소 (2026-12-04 원장님 제공). 헤더 핀 아이콘·지도 클릭·'네이버 지도에서 보기'에 사용
+export const naverPlace = 'https://map.naver.com/p/entry/place/1271792870';
+// 네이버 예약 '입학테스트 예약' 상품 (플레이스 1271792870의 예약 업체 1773269, 상품 8196915 — 2026-12-04 플레이스 페이지에서 확인).
+// 상담 신청 페이지 '네이버 플레이스 예약' 카드에 사용. 예약 상품이 바뀌면 여기만 고치면 됨
+export const naverBooking = 'https://m.booking.naver.com/booking/6/bizes/1773269/items/8196915';
 export const shortcuts: { icon: 'pen' | 'pin'; href: string; title: string }[] = [
   ...blogs.map((b) => ({ icon: 'pen' as const, href: b.href, title: `${b.title} 블로그` })),
   { icon: 'pin', href: naverPlace, title: '네이버 플레이스' },

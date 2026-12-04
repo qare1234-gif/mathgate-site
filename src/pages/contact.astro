@@ -1,89 +1,117 @@
 ---
-// 상담 신청 (상담 신청 + 상담 안내 + 오시는 길을 한 페이지로). 문구는 기존 두 페이지와 CHANGES_v2 7·8번.
+// 상담 신청 (상담 신청 + 입학 절차 + 오시는 길을 한 페이지로). 문구는 원장님 원고(2026-12-04) 그대로, 띄어쓰기·줄바꿈만 정리.
 // 모든 [상담 신청] 버튼과 서브메뉴 '상담 안내' → 이 페이지 맨 위. 서브메뉴 '오시는 길' → #location
-// 구성: 상단 → 연락 방법 카드(카카오톡은 site.kakao가 있을 때만) → 상담 진행 순서 STEP 3 → 오시는 길 2단(지도 sticky)
+// 구성: 인사 문단 → 신청 방법 카드(네이버 예약 / 카카오톡 — site.kakao 있을 때만 / 전화) → 입학 절차 STEP 4 → 유의사항 → 오시는 길 2단(지도 sticky)
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import Hex from '../components/Hex.astro';
-import { blogs, naverPlace, site } from '../data/site';
+import { blogs, naverBooking, naverPlace, site } from '../data/site';
 
 // 지도: 구글 지도 embed(API 키 없음). 좌표는 네이버 Geocoder로 조회한 '경기도 파주시 해올2길 2' (2026-12-03).
-// 지도 위에 투명 링크를 덮어 어디를 눌러도 네이버 지도(site.ts의 naverPlace)가 새 창으로 열린다.
+// 지도 위에 투명 링크를 덮어 어디를 눌러도 네이버 플레이스(site.ts의 naverPlace)가 새 창으로 열린다.
 const COORDS = { lat: 37.7341681, lng: 126.7304958 };
 // maps.google.com/maps?q=…&z=17&output=embed 가 리다이렉트되는 최종 embed 주소 (zoom 17, 한국어)
 const mapEmbed = `https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1s${COORDS.lat},${COORDS.lng}!6i17!3m1!1sko!5m1!1sko`;
 
+// 매쓰게이트 입학 절차 (원장님 원고)
 const steps = [
-  { name: '전화', body: '전화나 문자로 상담을 신청합니다.' },
-  { name: '방문 · 테스트', body: '입학테스트는 학년에 따라 30분에서 1시간 정도 소요됩니다. 학원 운영 시간 내에서 방문 가능한 시간에 진행되며, 방문 전에 연락 주세요.' },
-  { name: '상담', body: '입학 상담은 테스트 이후 안내됩니다.' },
+  { name: '예약 신청', body: '원하시는 날짜와 시간을 선택하여 예약을 신청해 주세요.' },
+  { name: '방문 및 테스트 응시', note: '약 1시간 소요', body: '예약하신 시간에 맞춰 학원에 방문하시면, 약 1시간 동안 입학 테스트를 진행한 후 귀가하게 됩니다.' },
+  { name: '채점 결과 발송', body: '테스트 종료 후 꼼꼼한 채점과 분석을 거쳐 남겨주신 연락처로 결과표를 보내드립니다.' },
+  { name: '합격자 개별 전화 안내 및 입학 상담', body: '입학 기준을 통과한 학생에 한해 학원에서 별도로 전화를 드려 상세한 입학 상담 및 반 배정 일정을 안내해 드립니다.' },
+];
+// 방문 및 시험 응시 유의사항 (원장님 원고)
+const notices = [
+  { name: '시험 난이도 선택', body: ['입학 테스트는 교과 개념을 바탕으로 한 기본 과정과 심화 과정 중 학생의 현재 학습 수준에 맞춰 선택하여 응시할 수 있습니다.', '(예약 시 요청사항에 희망 난이도를 남겨주시면 더욱 원활한 준비가 가능합니다.)'] },
+  { name: '방문 및 보호자 대기 안내', body: ['학생 혼자 방문하여 시험을 치르는 것도 가능하며, 보호자님과 함께 내원하셔도 좋습니다. 다만, 학생이 온전히 시험에 집중할 수 있도록 보호자님께서는 시험이 진행되는 동안 학원 로비에서 잠시 대기해 주시기를 정중히 부탁드립니다.'] },
+  { name: '당일 원장 대면 상담 안내', body: ['시험이 진행되는 시간에는 원장의 정규 수업 강의가 이어지고 있어, 방문 당일에는 즉시 대면 상담을 드리기 어려운 점 너그러운 양해를 구합니다. 채점 및 결과 분석을 마친 뒤 합격 대상자에게 직접 전화를 드려 충분히 상세한 상담을 도와드리겠습니다.'] },
+  { name: '기타 안내', body: ['원활한 응시를 위해 예약 시간 5분 전까지 도착해 주시고, 개인 필기도구(연필, 지우개 등)를 지참해 주시면 감사하겠습니다.'] },
 ];
 const transit = [
   { kind: '일반버스', lines: '66, 70-1, 202' },
   { kind: '좌석버스', lines: '1500, 3100, 3100N, 9030, 9030-1' },
   { kind: '마을버스', lines: '076, 078, G102' },
 ];
-const card = 'bg-white p-8 md:p-10';
+const card = 'group flex flex-col bg-white p-8 md:p-10 hover:bg-paper transition-colors';
 const cardLabel = 'text-sm text-brand-500';
-const cardTitle = 'mt-2 text-2xl font-bold tracking-[-0.02em] text-brand-900';
+const cardTitle = 'mt-2 text-2xl font-bold tracking-[-0.02em] text-brand-900 group-hover:text-lilac-600 transition-colors';
 const cardBody = 'mt-3 text-[15px] leading-[1.7] text-ink/75';
 const dt = 'text-sm font-medium text-brand-500';
+const h2 = 'mt-3 text-2xl md:text-3xl font-bold tracking-[-0.02em] text-brand-900';
 ---
-<Base title="상담 신청" description={`매쓰게이트 상담 신청과 오시는 길. 전화 ${site.phone}, 문자로 편하게 문의해 주세요. ${site.address}`}>
-  <PageHead section="상담" title="상담 신청" lead="수업 중에는 전화를 받기 어려울 수 있어요. 문자를 남겨 주시면 수업이 끝난 뒤 바로 연락드립니다." />
+<Base title="상담 신청" description={`매쓰게이트 입학 테스트 예약과 상담 신청. 네이버 예약 또는 전화 ${site.phone}. 입학 절차, 응시 유의사항, 오시는 길 안내.`}>
+  <PageHead section="상담" title="상담 신청" />
 
-  <!-- 2. 연락 방법: 카카오톡 채널(site.kakao)이 비어 있으면 2칸, 있으면 3칸 -->
+  <!-- 2. 인사 문단 -->
   <section class="mx-auto max-w-[1200px] px-5 pt-16 md:pt-20">
-    <div class:list={['grid gap-px bg-line border border-line', site.kakao ? 'md:grid-cols-3' : 'md:grid-cols-2']}>
-      <a href={`tel:${site.phone}`} class:list={[card, 'group hover:bg-paper transition-colors']}>
-        <p class={cardLabel}>전화</p>
-        <p class="mt-2 font-display text-3xl tracking-[0.06em] text-brand-900 group-hover:text-lilac-600 transition-colors">{site.phone}</p>
-        <p class={cardBody}>{site.phoneHours.map((h) => <span class="block">{h.when} {h.time}</span>)}</p>
-      </a>
-
-      <!-- 문자: 모바일·태블릿은 sms: 링크, 데스크톱은 안내만 -->
-      <a href={`sms:${site.sms}`} class:list={[card, 'lg:hidden hover:bg-paper transition-colors']}>
-        <p class={cardLabel}>문자</p>
-        <p class={cardTitle}>문자 남기기</p>
-        <p class="mt-1 font-display text-lg tracking-[0.06em] text-brand-500">{site.sms}</p>
-        <p class={cardBody}>학생 이름, 학년, 학교, 통화 가능한 시간을 적어 주세요.</p>
-      </a>
-      <div class:list={[card, 'hidden lg:block']}>
-        <p class={cardLabel}>문자</p>
-        <p class={cardTitle}>문자 남기기 <span class="ml-2 font-display text-xl tracking-[0.06em] text-brand-500">{site.sms}</span></p>
-        <p class={cardBody}>학생 이름, 학년, 학교, 통화 가능한 시간을 적어 주세요.</p>
-      </div>
-
-      {site.kakao && (
-        <a href={site.kakao} target="_blank" rel="noopener" class:list={[card, 'hover:bg-paper transition-colors']}>
-          <p class={cardLabel}>카카오톡</p>
-          <p class={cardTitle}>채널로 문의</p>
-          <p class={cardBody}>늦은 시간에도 남겨 두시면 다음 날 답변드립니다.</p>
-          <span class="sr-only">(새 창)</span>
-        </a>
-      )}
+    <div class="max-w-3xl text-[17px] md:text-lg leading-[1.85] text-ink/85">
+      <p class="text-xl md:text-2xl font-semibold tracking-[-0.02em] text-brand-900">안녕하세요, 매쓰게이트 수학학원입니다.</p>
+      <p class="mt-4">본원은 학생 개개인의 정확한 학습 수준을 진단하고 가장 알맞은 반을 배정하기 위해 입학 테스트 합격제로 운영되고 있습니다. 입학 및 등록은 아래의 순서로 진행되오니 예약에 참고해 주시기 바랍니다.</p>
     </div>
   </section>
 
-  <!-- 3. 상담 진행 순서: STEP 3단계 (가로 선 + 육각 마디, 모바일은 세로) -->
+  <!-- 3. 신청 방법: 카카오톡 채널(site.kakao)이 비어 있으면 2칸, 있으면 3칸 -->
+  <section class="mx-auto max-w-[1200px] px-5 pt-14 md:pt-16">
+    <p class="display-label text-sm text-lilac-600">How to Apply</p>
+    <h2 class={h2}>신청 방법</h2>
+    <p class="mt-4 text-ink/75">학부모님과 학생께서 가장 편리하신 방법으로 언제든 간편하게 신청해 주시면 됩니다.</p>
+    <div class:list={['mt-8 grid gap-px bg-line border border-line', site.kakao ? 'md:grid-cols-3' : 'md:grid-cols-2']}>
+      <a href={naverBooking} target="_blank" rel="noopener" class={card}>
+        <p class={cardLabel}>네이버 플레이스</p>
+        <p class={cardTitle}>예약하기 <span aria-hidden="true" class="text-lg">↗</span></p>
+        <p class={cardBody}>원하시는 날짜와 시간을 선택해 입학 테스트를 예약합니다.</p>
+        <span class="sr-only">(새 창)</span>
+      </a>
+      {site.kakao && (
+        <a href={site.kakao} target="_blank" rel="noopener" class={card}>
+          <p class={cardLabel}>카카오톡 채널</p>
+          <p class={cardTitle}>채널로 문의 <span aria-hidden="true" class="text-lg">↗</span></p>
+          <span class="sr-only">(새 창)</span>
+        </a>
+      )}
+      <a href={`tel:${site.phone}`} class={card}>
+        <p class={cardLabel}>전화 예약</p>
+        <p class="mt-2 font-display text-3xl tracking-[0.06em] text-brand-900 group-hover:text-lilac-600 transition-colors">{site.phone}</p>
+        <p class={cardBody}>{site.phoneHours.map((h) => <span class="block">{h.when} {h.time}</span>)}</p>
+      </a>
+    </div>
+  </section>
+
+  <!-- 4. 매쓰게이트 입학 절차: STEP 4단계 (가로 선 + 육각 마디, 모바일은 세로) -->
   <section class="mx-auto max-w-[1200px] px-5 pt-20 md:pt-28">
-    <p class="display-label text-sm text-lilac-600">Process</p>
-    <h2 class="mt-3 text-2xl md:text-3xl font-bold tracking-[-0.02em] text-brand-900">상담 진행 순서</h2>
-    <ol data-reveal class="relative mt-12 grid gap-10 md:grid-cols-3 md:gap-10">
-      <span class="hidden md:block absolute left-0 right-0 top-2 h-px bg-line" aria-hidden="true"></span>
-      <span class="md:hidden absolute left-[7px] top-2 bottom-2 w-px bg-line" aria-hidden="true"></span>
+    <p class="display-label text-sm text-lilac-600">Admission</p>
+    <h2 class={h2}>매쓰게이트 입학 절차</h2>
+    <ol data-reveal class="relative mt-12 grid gap-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+      <span class="hidden lg:block absolute left-0 right-0 top-2 h-px bg-line" aria-hidden="true"></span>
+      <span class="lg:hidden absolute left-[7px] top-2 bottom-2 w-px bg-line" aria-hidden="true"></span>
       {steps.map((s, i) => (
-        <li class="relative pl-10 md:pl-0 md:pt-10">
+        <li class="relative pl-10 lg:pl-0 lg:pt-10">
           <Hex class="absolute left-0 top-0 w-3.5 h-4 text-lilac-600" fill="var(--color-paper)" stroke={1.5} />
           <span class="display-label text-sm text-lilac-600">Step {String(i + 1).padStart(2, '0')}</span>
-          <h3 class="mt-1 text-xl font-semibold text-brand-900">{s.name}</h3>
-          <p class="mt-3 text-[15px] leading-[1.75] text-ink/75 max-w-sm">{s.body}</p>
+          <h3 class="mt-1 text-xl font-semibold leading-[1.4] tracking-[-0.02em] text-brand-900">{s.name}</h3>
+          {s.note && <p class="mt-1 text-sm text-brand-500">({s.note})</p>}
+          <p class="mt-3 text-[15px] leading-[1.75] text-ink/75">{s.body}</p>
         </li>
       ))}
     </ol>
+    <p class="mt-12 text-lg font-semibold tracking-[-0.02em] text-brand-900">학생의 탄탄한 수학 실력 향상을 위해 정성을 다해 지도하겠습니다. 감사합니다.</p>
   </section>
 
-  <!-- 4. 오시는 길: 왼쪽 텍스트 / 오른쪽 지도(sticky). 모바일은 텍스트 → 지도 -->
+  <!-- 5. 방문 및 시험 응시 유의사항: 카드 대신 1px 구분선 목록 -->
+  <section class="mx-auto max-w-[1200px] px-5 pt-20 md:pt-28">
+    <p class="display-label text-sm text-lilac-600">Notice</p>
+    <h2 class={h2}>방문 및 시험 응시 유의사항</h2>
+    <dl class="mt-8 border-t border-ink">
+      {notices.map((n) => (
+        <div class="grid gap-2 md:grid-cols-[14rem_1fr] md:gap-10 py-6 border-b border-line">
+          <dt class="font-semibold text-brand-900">{n.name}</dt>
+          <dd class="text-[15px] md:text-base leading-[1.8] text-ink/80">{n.body.map((b, i) => <p class:list={[i > 0 && 'mt-1 text-ink/65']}>{b}</p>)}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <!-- 6. 오시는 길: 왼쪽 텍스트 / 오른쪽 지도(sticky). 모바일은 텍스트 → 지도 -->
   <section id="location" class="scroll-mt-24 mx-auto max-w-[1200px] px-5 pt-20 md:pt-28 pb-20 md:pb-28">
     <p class="display-label text-sm text-lilac-600">Location</p>
     <h2 class="mt-3 text-2xl md:text-3xl font-bold tracking-[-0.02em] text-brand-900">오시는 길</h2>

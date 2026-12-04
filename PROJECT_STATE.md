@@ -89,7 +89,7 @@
 - 바로가기 아이콘(`Shortcuts.astro`): 블로그 2(펜) · 네이버 플레이스(핀), 인라인 SVG 20px, brand-900 → 호버 lilac-600, 새 창. 호버 툴팁·aria-label은 블로그 제목(RSS 채널 제목). 모바일은 햄버거 메뉴 하단 한 줄
 - 메인: 히어로 → 01 About(다섯 가지 원칙) → 02 Identity & Faculty(전담 강사진 + 로비·강의실 사진) → 03 Filtering System(4단계) + 학년별 과정·수강료(→ 상담 안내) → 내신·수능 대비 → 04 System(`SystemStory.astro`, 365 Communication 포함) → 05 Reviews(후기 9편 이름·합격 대학) → 상담 띠
 - 하위 페이지: 상단 `PageHead.astro`(950), 본문 paper, 하단 `CallBand.astro`
-- **상담 신청** (`/contact/`, `contact.astro`): 상담 신청·상담 안내·오시는 길을 한 페이지로. 모든 [상담 신청] 버튼과 서브메뉴 '상담 안내' → 맨 위, '오시는 길' → `#location`. 구성: 상단(제목·문자 안내) → 연락 방법 카드(전화 tel: / 문자 — 모바일·태블릿 sms:, 데스크톱 안내만 / 카카오톡 — `site.kakao`가 있을 때만, 없으면 2칸) → 상담 진행 순서 STEP 01~03 → 오시는 길 2단(왼쪽 운영시간·주소·대중교통·SNS / 오른쪽 지도 sticky + '매쓰게이트 수학전문학원 · 태산W타워 7층' 카드, 모바일은 텍스트 → 지도). 예전 `/about/consult` → `/contact/`, `/about/location` → `/contact/#location` 301
+- **상담 신청** (`/contact/`, `contact.astro`, 2026-12-04 개편 — 원장님 원고): 모든 [상담 신청] 버튼과 서브메뉴 '상담 안내' → 맨 위, '오시는 길' → `#location`. 구성: 제목 → 인사 문단(입학 테스트 합격제 안내) → 신청 방법 카드(네이버 플레이스 예약 `naverBooking` 새 창 / 카카오톡 채널 — `site.kakao` 있을 때만 / 전화 예약 tel: + 상담 시간, 2칸↔3칸 자동) → 매쓰게이트 입학 절차 STEP 01~04 + 맺음말 → 방문 및 시험 응시 유의사항 4항목(1px 구분선) → 오시는 길 2단(왼쪽 운영시간·주소·대중교통·SNS / 오른쪽 구글 지도 sticky, 클릭 시 네이버 플레이스). 문자 상담 카드는 개편으로 삭제(`site.sms` 값은 보관). 예전 `/about/consult` → `/contact/`, `/about/location` → `/contact/#location` 301
 
 ## 8. 오시는 길 — 지도 (2026-12-03 구글 embed로 변경)
 
@@ -97,7 +97,7 @@
 - 지도 표시: 구글 지도 embed iframe(API 키 없음) — `https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1s37.7341681,126.7304958!6i17!3m1!1sko!5m1!1sko` (zoom 17, 한국어)
 - 좌표 `37.7341681, 126.7304958`: '경기도 파주시 해올2길 2'를 네이버 Geocoder로 조회한 값 (`contact.astro`의 `COORDS`)
 - 지도 위 투명 링크(`<a>` absolute inset-0)가 지도를 덮음 → 어디를 눌러도 네이버 지도(`site.ts`의 `naverPlace`) 새 창. 마우스를 올리거나 키보드로 포커스하면 아래쪽에 "네이버 지도에서 길찾기 ↗" 표시. 지도 iframe 자체는 조작 불가(의도)
-- 모바일: `naverPlace` 주소는 모바일 브라우저에서 `map.naver.com/?query=매쓰게이트&app=Y&appSchemeName=nmap…`로 301 → 네이버 지도 앱이 있으면 앱, 없으면 모바일 웹 (curl로 iPhone·Android UA 확인)
+- `naverPlace` = 플레이스 고유 주소 `https://map.naver.com/p/entry/place/1271792870` (2026-12-04 교체, 검색 목록이 아니라 학원 페이지로 바로 열림)
 - 지도 아래 '매쓰게이트 수학전문학원 · 태산W타워 7층' 카드와 '네이버 지도에서 보기' 링크 유지
 
 ## 9. Information — 블로그 RSS 카드
@@ -168,7 +168,7 @@
 | 관리 시스템 | AI 진단, 실시간 학습 확인, 다각도 데이터 시각화, 365일 학습 커뮤니케이션. 매쓰게이트의 학습 관리 방식입니다. |
 | Information | 파주 운정 매쓰게이트 수학전문학원 네이버 블로그의 최근 글. 학년별 수학 공부법과 학습 정보를 모았습니다. |
 | 수강후기 | 매쓰게이트 원장님에게 배운 제자들의 수강후기. 서울대·연세대·고려대 등에 합격한 학생들이 직접 쓴 이야기입니다. |
-| 상담 신청 | 매쓰게이트 상담 신청과 오시는 길. 전화 031-941-7877, 문자로 편하게 문의해 주세요. (주소) |
+| 상담 신청 | 매쓰게이트 입학 테스트 예약과 상담 신청. 네이버 예약 또는 전화 031-941-7877. 입학 절차, 응시 유의사항, 오시는 길 안내. |
 | 404 | `noindex` (검색 제외, canonical 없음) |
 
 - `public/robots.txt`: `User-agent: *` / `Allow: /` / `Sitemap: https://mathgate.co.kr/sitemap-index.xml`. Cloudflare가 자동으로 붙이는 content-signal 주석은 그 위에 함께 나옴
@@ -180,7 +180,7 @@
 **CHANGES_v2에서 생긴 것**
 - [ ] 평일 전화상담 시간: 원고의 "오전 12:00 ~ 10:00"을 오타로 보고 "오후 12:00 ~ 10:00"으로 표기함 (`site.ts`의 `phoneHours`)
 - [x] 수강료·교습시간 확정 (2026-12-03 원장님 표): 초등 3·4학년 240,000원·총 1,419분 / 5·6학년 270,000원·총 1,548분 / 중등 320,000원·총 1,677분 / 고등 370,000원·총 1,677분 (모두 1개월). 메인 학년별 과정에 표시, 섹션 하단·푸터에 "파주교육지원청 등록 제1868호"
-- [ ] 네이버 플레이스 링크: 검색 URL이라 환경에 따라 검색 목록이 뜰 수 있음 (place ID 주소로 교체 권장) (`site.ts`의 `naverPlace`)
+- [x] 네이버 플레이스 링크: 고유 주소 `https://map.naver.com/p/entry/place/1271792870`로 교체 (2026-12-04). 네이버 예약 '입학테스트 예약' `https://m.booking.naver.com/booking/6/bizes/1773269/items/8196915` (`site.ts`의 `naverBooking`)
 - [ ] 지도 좌표: mathgate.co.kr 이전 후 콘솔 값으로 고정 (8절)
 - [ ] 기존 홈페이지에서 이전하지 못한 항목: 기존 사이트의 초등부·중등부·고등부·상담 및 위치 페이지는 CHANGES_v2 범위 밖이라 옮기지 않음
 
